@@ -268,3 +268,10 @@ Blender 4.2.9 导入 3d龙.glb → 整理+41 骨骼 armature+权重 → `work/bl
 - 环境：项目自己的 `.venv`（`requirements.txt`）；启动用根目录 `start.bat` / `start.ps1` → http://127.0.0.1:8787/
 - 命令块里的 Python 路径已改为 `粒子涌现\.venv\Scripts\python.exe`；本 README 中其它提到 manju 的地方都是历史记录，运行时不依赖
 - 旧命令 / 文档里若还有 `D:\deepseek文件区\manju\.venv\...`，一律用 `.venv\Scripts\python.exe` 替代即可
+
+
+### AI 助手「直接出片」（2026-12-26 深夜）
+
+- `askAssistant` 读取返回的 `render`：在应用 `recipe` 之后若 `render=true` 且时间线非空，自动调用 `renderNow()` 提交拼片渲染，并把消息的 `appliedInfo` 追加「· 已提交渲染」；无 recipe 只有 render 时直接提交当前时间线；`render=false`（提问/改片）不会触发出片
+- 提示词加规则 7：只有用户明确说「出片 / 渲染 / 提交渲染 / 出成片 / 导出成片」才设 `render: true`；`ai_clip` 仍只显示按钮，点击才扣费生成
+- 截图 `screenshots/calm_18_maker_assistant_render.png`（3 镜头 7.4s → 6.1s 成片）

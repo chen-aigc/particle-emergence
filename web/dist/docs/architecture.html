@@ -83,7 +83,7 @@
     <div class="l">预览 · 时间线色块 · 镜头列表（逐镜裁剪 起点 / 终点 · 速度 · ↑↓ · 移除）</div>
     <div class="l">素材库（搜索 / 分类）· AI 生成镜头 · 参数（标题 / 转场 / 淡入淡出 / CRF）</div>
     <div class="l">配方 JSON（常显可编辑 · 实时校验 · 复制 / 下载 / 应用）· 我的预设</div>
-    <div class="l">AI 助手（默认 DeepSeek，可换自己的 Key）· 渲染进度 / 任务历史 · 提交渲染</div>
+    <div class="l">AI 助手（可换自己的 Key；能改时间线 / 直接出片）· 渲染进度 / 任务历史</div>
     <div class="l" style="color:#6b7682;">所有改动实时写入 localStorage 并参与 recipeObj（提交给 /api/jobs）</div>
   </div>
 
@@ -135,7 +135,7 @@
     <div class="l">· 素材库 + 当前时间线 → 提示词</div>
     <div class="l">· DeepSeek JSON 输出（约 1–2 s）</div>
     <div class="l">· 校验 / 夹取 recipe · 补准总时长</div>
-    <div class="l">· 返回 reply · recipe · ai_clip</div>
+    <div class="l">· 返回 reply · recipe · ai_clip · render</div>
     <div class="l">· 空回复 / JSON 模式失败 → 重试</div>
   </div>
 
@@ -177,7 +177,7 @@
     <div class="l">· 提示词 = 素材库全量（19 个）+ 配方 schema + 转场白名单 + 当前时间线</div>
     <div class="l">· 对话 AI（默认 DeepSeek，.env）返回 JSON：{ reply, recipe?, ai_clip? }</div>
     <div class="l">· _assistant_clean_recipe：校验模块 · 夹取参数 · 补准总时长</div>
-    <div class="l">· recipe → 前端自动应用；ai_clip → 只显示按钮，点击才生成</div>
+    <div class="l">· recipe → 前端自动应用；render=true → 自动提交拼片渲染；ai_clip → 只显示按钮，点击才生成</div>
     <div class="l">· 空回复 / JSON 模式不可用 → 自动重试普通模式</div>
     <div class="l">· 访客可带自己的 llm（Base URL / 模型 / Key，OpenAI 兼容）→ 用访客的</div>
     <div class="l">· 用户只是提问 / 问有没有某素材 → 不给 recipe，不动时间线</div>
@@ -209,10 +209,10 @@
   <div class="card sm" style="left:24px;top:410px;width:348px;height:180px;--ac:var(--ac-ext);">
     <h3>DeepSeek <small>deepseek-chat → deepseek-flash</small></h3>
     <div class="l">· 制作助手：系统提示词 + 当前时间线 → JSON</div>
-    <div class="l">· 返回 reply · recipe · ai_clip</div>
+    <div class="l">· 返回 reply · recipe · ai_clip · render</div>
     <div class="l">· 约 1–2 s / 次；JSON 模式，失败回退 / 重试</div>
     <div class="l">· 默认 Key 在后端；访客自带 Key 随请求传入、用完即弃</div>
-    <div class="l">· 它只给方案；能否生效由后端校验 + 前端应用决定</div>
+    <div class="l">· 它只输出 {reply, recipe, ai_clip, render}；由后端校验 + 前端执行</div>
   </div>
 </div>
 

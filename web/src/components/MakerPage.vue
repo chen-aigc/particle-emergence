@@ -420,10 +420,19 @@ async function askAssistant(presetText) {
       throw new Error(msgText)
     }
     const d = await r.json()
-    chatMsgs.value.push({ role: 'assistant', content: d.reply || '（没有回复）', recipe: d.recipe || null, ai_clip: d.ai_clip || null, applied: false, appliedInfo: '' })
+    chatMsgs.value.push({ role: 'assistant', content: d.reply || '（没有回复）', recipe: d.recipe || null, ai_clip: d.ai_clip || null, render: !!d.render, applied: false, appliedInfo: '' })
     // 取 reactive 代理再改 applied/appliedInfo，保证界面一定跟着更新
     const msg = chatMsgs.value[chatMsgs.value.length - 1]
     if (msg.recipe) applyAssistantMsg(msg)
+    // 用户明确让「直接出片」时：自动提交拼片渲染（render=true）；没让出片不会走到这里
+    if (msg.render) {
+      if (!store.items.length) notify('时间线是空的，没提交渲染')
+      else if (!msg.recipe || msg.applied) {
+        renderNow()
+        if (msg.recipe && msg.applied) msg.appliedInfo += ' · 已提交渲染'
+        else notify('AI 已提交渲染')
+      }
+    }
     scrollChat()
   } catch (e) {
     chatMsgs.value.push({ role: 'assistant', content: '调用失败：' + (e.message || e), error: true })

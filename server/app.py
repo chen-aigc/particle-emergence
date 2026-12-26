@@ -540,7 +540,8 @@ def _assistant_system_prompt(modules, transitions):
         "你每次只输出一个 JSON 对象（不要 markdown、不要代码围栏），结构：\n"
         '{"reply": "给用户的中文回复（1-3 句，说清楚你改了什么、现在大概多长）",'
         ' "recipe": {完整的新配方，仅当需要改时间线时给出},'
-        ' "ai_clip": {"prompt": "画面描述", "motion": "运动/镜头描述"}（可选，仅当用户想要的镜头素材库里没有、需要 AI 新生成时）}\n\n'
+        ' "ai_clip": {"prompt": "画面描述", "motion": "运动/镜头描述"}（可选，仅当用户想要的镜头素材库里没有、需要 AI 新生成时）,'
+        ' "render": true/false（可选，仅当用户明确要求「出片 / 渲染 / 提交渲染 / 直接生成成片」时为 true；默认省略）}\n\n'
         "【配方 recipe 字段】\n"
         "- title: 作品标题（中文，简短）\n"
         "- modules: 镜头 id 数组（按播放顺序，可重复）；id 只能从下面素材库里选，不要编造\n"
@@ -562,7 +563,10 @@ def _assistant_system_prompt(modules, transitions):
         "5. 用户只是提问/要建议/问某个素材有没有时（如「有什么镜头」「有没有鲸鱼」「怎么调时长」「现在时间线有什么问题」），"
         "不要改时间线：省略 recipe，reply 用中文回答，可引用素材库和当前时间线；等用户明确说「加上/插进去/换掉/改一下」再改。"
         "给了 recipe 就一定会被自动应用，所以不要一边问「要不要加」一边给 recipe。\n"
-        "6. reply 保持简洁，不要复述整段 JSON；用纯文本，不要 markdown（不要 ** 加粗、# 标题、代码围栏），列表用「- 」开头即可。\n\n"
+        "6. reply 保持简洁，不要复述整段 JSON；用纯文本，不要 markdown（不要 ** 加粗、# 标题、代码围栏），列表用「- 」开头即可。\n"
+        "7. 用户说「直接出片 / 渲染 / 提交渲染 / 出成片 / 导出成片」时：如果还要改时间线，就先给完整 recipe，再把 render 设为 true——"
+        "前端会自动应用并提交拼片渲染（渲染面板显示进度和成片）；不需要改时间线时可以不给 recipe、只 render=true 提交当前时间线。"
+        "用户没让出片就不要设 render；reply 可以说「已提交渲染，结果在渲染面板看」，但不要自己编造成片文件名。\n\n"
         "【素材库】" + lib_head + "每行：id | 标题 | 类型 | 时长 | 标签 | 简介\n" + lib + "\n"
     )
 
@@ -730,7 +734,11 @@ def assistant(body: AssistantIn):
     if isinstance(ac, dict) and isinstance(ac.get("prompt"), str) and ac["prompt"].strip():
         ai_clip = {"prompt": ac["prompt"].strip()[:1200],
                    "motion": ac.get("motion").strip()[:400] if isinstance(ac.get("motion"), str) else ""}
-    return {"reply": reply, "recipe": out_recipe, "ai_clip": ai_clip, "note": note,
+    # 用户明确让它出片时，前端会自动提交拼片渲染（render=true）；没有可渲染的镜头时忽略
+    want_render = bool(obj.get("render"))
+    if want_render and not out_recipe and not (cur.get("modules") if isinstance(cur, dict) else None):
+        want_render = False
+    return {"reply": reply, "recipe": out_recipe, "ai_clip": ai_clip, "render": want_render, "note": note,
             "model": resp.get("model") or "deepseek", "elapsed": round(time.time() - t0, 1),
             "usage": resp.get("usage") or {}}
 
