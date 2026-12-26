@@ -1,0 +1,687 @@
+{
+ "generatedAt": "2026-12-26 10:01:25",
+ "stats": {
+  "modules": 19,
+  "recipes": 3,
+  "maxParticles": 500000000,
+  "totalParticlesAcross": 1178613949,
+  "resolution": "1920 × 1080",
+  "fps": 30
+ },
+ "transitions": [
+  "fade",
+  "fadeblack",
+  "dissolve",
+  "smoothleft",
+  "smoothright",
+  "circleopen",
+  "circleclose",
+  "radial",
+  "wipeleft",
+  "wiperight",
+  "pixelize"
+ ],
+ "modules": [
+  {
+   "id": "card_title",
+   "title": "片头 · 粒子涌现",
+   "file": "card_title.mp4",
+   "kind": "card",
+   "kindLabel": "片头 / 片尾卡",
+   "color": "#8b93a8",
+   "at": 1,
+   "dur": 2.2,
+   "desc": "片头卡：星点冷光 + 辉光标题「粒子涌现」+ HUD 角括号，逐字淡入。",
+   "particles": null,
+   "tags": [
+    "片头",
+    "卡片"
+   ],
+   "poster": "posters/card_title.jpg"
+  },
+  {
+   "id": "card_end",
+   "title": "片尾 · 完",
+   "file": "card_end.mp4",
+   "kind": "card",
+   "kindLabel": "片头 / 片尾卡",
+   "color": "#8b93a8",
+   "at": 1.3,
+   "dur": 3,
+   "desc": "片尾卡：END OF TRANSMISSION + 数据总结，淡出收束。",
+   "particles": null,
+   "tags": [
+    "片尾",
+    "卡片"
+   ],
+   "poster": "posters/card_end.jpg"
+  },
+  {
+   "id": "people",
+   "title": "人物 · 水墨卷轴",
+   "file": "people.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 像素",
+   "color": "#ffb26b",
+   "at": 1.4,
+   "dur": 3,
+   "desc": "《断剑月白》水墨人物 → 逐像素粒子（step=1），2,149,126 粒。原五段之「人物」。",
+   "particles": 2149126,
+   "tags": [
+    "水墨",
+    "像素粒子",
+    "正片"
+   ],
+   "poster": "posters/people.jpg"
+  },
+  {
+   "id": "galaxy",
+   "title": "星海漩涡 20M",
+   "file": "galaxy.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 粒子",
+   "color": "#ffb26b",
+   "at": 2.4,
+   "dur": 4,
+   "desc": "初代星海漩涡：3 条对数螺旋 + 图标 + 弧段流光 + 4 芒亮星，相机缓推 + 尘云汇聚。",
+   "particles": 20000000,
+   "tags": [
+    "星海",
+    "正片",
+    "20M"
+   ],
+   "poster": "posters/galaxy.jpg"
+  },
+  {
+   "id": "text",
+   "title": "文字 · 粒子涌现",
+   "file": "text.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 粒子",
+   "color": "#ffb26b",
+   "at": 2,
+   "dur": 3,
+   "desc": "文字 · 粒子涌现：15M 粒子汇聚成字。原五段之「文字」。",
+   "particles": 15000000,
+   "tags": [
+    "文字",
+    "正片"
+   ],
+   "poster": "posters/text.jpg"
+  },
+  {
+   "id": "scenery",
+   "title": "风景 · 雪夜归人",
+   "file": "scenery.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 像素",
+   "color": "#ffb26b",
+   "at": 1.4,
+   "dur": 3,
+   "desc": "风景 · 雪夜归人：水墨风景 → 逐像素粒子（step=1）。原五段之「风景」。",
+   "particles": 2149126,
+   "tags": [
+    "水墨",
+    "像素粒子",
+    "正片"
+   ],
+   "poster": "posters/scenery.jpg"
+  },
+  {
+   "id": "tree",
+   "title": "光粒子树 5M",
+   "file": "tree.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 粒子",
+   "color": "#ffb26b",
+   "at": 2.6,
+   "dur": 3.5,
+   "desc": "暖金光树：灯串 + 顶星 + 飘雪，粒子自下而上涌现。原五段之「光树」。",
+   "particles": 5000000,
+   "tags": [
+    "光树",
+    "正片"
+   ],
+   "poster": "posters/tree.jpg"
+  },
+  {
+   "id": "galaxy3d",
+   "title": "星海漩涡 v2 · 图标/光束",
+   "file": "galaxy3d.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2,
+   "dur": 4,
+   "desc": "白点漩涡 + 30 个空心线稿图标（心/星/气泡/播放/加号）+ 60 颗 4 芒亮星 + 4 条斜向光束，差速自转。",
+   "particles": 20164520,
+   "tags": [
+    "星海",
+    "图标",
+    "自转",
+    "20M"
+   ],
+   "poster": "posters/galaxy3d.jpg"
+  },
+  {
+   "id": "galaxy100m_final",
+   "title": "1 亿星海 · 大爆炸+HUD",
+   "file": "galaxy100m_final.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2.3,
+   "dur": 4,
+   "desc": "1 亿星海：蓄能 0.4s → 三层冲击环 → 满屏星系 → 色散/光斑 + 雷达数据流 HUD → LOCKED 闪白。HUD 全真算：坐标=4 地标投影；TRACK=画面内地标数/4；LOCK=真实重新捕获帧 f077；扫描行=最亮行；MOTION=帧间亮度差；DATA STREAM/SIGNAL=原始帧实测。",
+   "particles": 100000000,
+   "tags": [
+    "星海",
+    "大爆炸",
+    "HUD",
+    "真坐标",
+    "真实遥测",
+    "1 亿"
+   ],
+   "poster": "posters/galaxy100m_final.jpg"
+  },
+  {
+   "id": "galaxy200m_final",
+   "title": "2 亿星海 · 大爆炸+HUD",
+   "file": "galaxy200m_final.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2.3,
+   "dur": 4,
+   "desc": "2 亿星海：同 1 亿版，粒子 ×2（单 worker 16 线程，120 帧 17.8 分钟）。HUD 全真算（坐标/TRACK/LOCK f080/扫描行/MOTION/雷达 sweep=自转角）；DATA STREAM 与 SIGNAL 为原始帧实测。",
+   "particles": 200000000,
+   "tags": [
+    "星海",
+    "大爆炸",
+    "HUD",
+    "真坐标",
+    "真实遥测",
+    "2 亿"
+   ],
+   "poster": "posters/galaxy200m_final.jpg"
+  },
+  {
+   "id": "galaxy500m_final",
+   "title": "5 亿星海 · 大爆炸+HUD",
+   "file": "galaxy500m_final.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2.3,
+   "dur": 4,
+   "desc": "5 亿星海：mmap 渲染 + memmap 流式生成，点云 8.85GB；2×8 线程 29.4 分钟渲完 120 帧。HUD 全真算：x/z/r/px、6 blip、TRACK、LOCK f075、最亮行扫描线、MOTION、数据流与 SIGNAL 波形全部来自真实测量。",
+   "particles": 500000000,
+   "tags": [
+    "星海",
+    "大爆炸",
+    "HUD",
+    "真坐标",
+    "真实遥测",
+    "5 亿"
+   ],
+   "poster": "posters/galaxy500m_final.jpg"
+  },
+  {
+   "id": "text3d_orbit",
+   "title": "3D 立体字 ±30° 环绕",
+   "file": "text3d_orbit.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 1.9,
+   "dur": 4,
+   "desc": "3D 立体字：挤出字块（前后表面 + 26 层侧壁 + 副标题 + 线），±30° 环绕。",
+   "particles": 1196042,
+   "tags": [
+    "文字",
+    "3D",
+    "环绕"
+   ],
+   "poster": "posters/text3d_orbit.jpg"
+  },
+  {
+   "id": "poster3d",
+   "title": "2.5D 海报立牌（MiDaS）",
+   "file": "poster3d.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2,
+   "dur": 4,
+   "desc": "2.5D 海报立牌：卡芙卡海报 → MiDaS 深度估计 → 分层视差。",
+   "particles": 2077280,
+   "tags": [
+    "海报",
+    "2.5D",
+    "MiDaS"
+   ],
+   "poster": "posters/poster3d.jpg"
+  },
+  {
+   "id": "butterfly3d",
+   "title": "3D 蝴蝶 · 扇翅+HUD",
+   "file": "butterfly3d.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 1.7,
+   "dur": 4,
+   "desc": "3D 粒子蝴蝶：翅面青→蓝→紫渐变 + 翅脉/网纹/轮廓 + 身体/触角/光晕；扇翅 ±29° 2.2Hz；HUD 扫描。",
+   "particles": 5877855,
+   "tags": [
+    "蝴蝶",
+    "扇翅",
+    "HUD"
+   ],
+   "poster": "posters/butterfly3d.jpg"
+  },
+  {
+   "id": "tree3d_turntable",
+   "title": "光树 360° 转台",
+   "file": "tree3d_turntable.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2.2,
+   "dur": 5,
+   "desc": "暖金光树 360° 匀速转台，150 帧 / 5.0s。",
+   "particles": 5000000,
+   "tags": [
+    "光树",
+    "转台",
+    "360°"
+   ],
+   "poster": "posters/tree3d_turntable.jpg"
+  },
+  {
+   "id": "milkyway_mini",
+   "title": "缩小的银河系 · 100M 写实",
+   "file": "milkyway_mini.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 2.6,
+   "dur": 4,
+   "desc": "写实版缩小的银河系（v2）：100,000,000 粒；金橙棒/核球 + 4 条主旋臂（更窄、明暗成团）+ 解析式暗尘带（反投影到银盘） + OB 星团 + HII 红点 + 球状星团 + 银晕 + 大小麦哲伦云；直径占画面 ~65%；gather 涌现 + 自转 + 相机轻环绕 + 调色。",
+   "particles": 100000000,
+   "tags": [
+    "银河系",
+    "写实",
+    "棒旋",
+    "暗尘带",
+    "100M"
+   ],
+   "poster": "posters/milkyway_mini.jpg"
+  },
+  {
+   "id": "ngc1300_particles",
+   "title": "NGC 1300 · 2 亿粒子复刻 · 6s",
+   "file": "ngc1300_200m_v5.mp4",
+   "kind": "3D",
+   "kindLabel": "3D 粒子",
+   "color": "#7ee7ef",
+   "at": 3,
+   "dur": 6,
+   "desc": "NGC 1300 · 2 亿粒子「复刻」· 放大慢转版 v5：6.0s / 180 帧；无 gather 开头（第 0 帧即成形）；相机推近（dist 2.45→2.44，星系直径 ~1500px，占画面 ~78%）；像行星一样慢转（spin .82 / diff .06 → 6s 约转 20°，角速度再慢 1.5×）；相机几乎不动（yaw ±2° / pitch −66→−64°）；亮星三级 5%/1.5%/0.3%、twinkle 0.42、3D 厚度、银晕 250 万、球状星团、4 芒星芒。",
+   "particles": 200000000,
+   "tags": [
+    "NGC 1300",
+    "哈勃",
+    "复刻",
+    "慢转",
+    "放大",
+    "6s",
+    "星粒",
+    "2亿"
+   ],
+   "poster": "posters/ngc1300_particles.jpg"
+  },
+  {
+   "id": "ai_ai1226165128ead",
+   "title": "AI · 一条发光的蓝色鲸鱼在星海中缓缓游",
+   "file": "ai_ai1226165128ead.mp4",
+   "kind": "AI",
+   "kindLabel": "AI 生成",
+   "color": "#a9c7d6",
+   "at": 2,
+   "dur": 4.04,
+   "desc": "",
+   "particles": null,
+   "tags": [],
+   "poster": "posters/ai_ai1226165128ead.jpg"
+  },
+  {
+   "id": "ai_ai122617590468b",
+   "title": "AI · 独立版测试：一条发光的金色小鱼在",
+   "file": "ai_ai122617590468b.mp4",
+   "kind": "AI",
+   "kindLabel": "AI 生成",
+   "color": "#a9c7d6",
+   "at": 2,
+   "dur": 4.04,
+   "desc": "",
+   "particles": null,
+   "tags": [],
+   "poster": "posters/ai_ai122617590468b.jpg"
+  }
+ ],
+ "recipes": [
+  {
+   "id": "final_3d",
+   "title": "粒子涌现 · 3D 升级版（正片 5 段 + 片头片尾）",
+   "note": "原五段叙事，把星海换成 1 亿大爆炸、文字换成 3D 立体字、光树换成 360° 转台",
+   "file": "final_3d.mp4",
+   "dur": 21.8,
+   "modules": [
+    {
+     "id": "card_title",
+     "title": "片头 · 粒子涌现",
+     "file": "card_title.mp4",
+     "start": 0,
+     "dur": 2.2,
+     "end": 2.2,
+     "kind": "card",
+     "transition": "fade"
+    },
+    {
+     "id": "people",
+     "title": "人物 · 水墨卷轴",
+     "file": "people.mp4",
+     "start": 1.8,
+     "dur": 3,
+     "end": 4.8,
+     "kind": "2D",
+     "transition": "fade"
+    },
+    {
+     "id": "galaxy100m_final",
+     "title": "1 亿星海 · 大爆炸+HUD",
+     "file": "galaxy100m_final.mp4",
+     "start": 4.4,
+     "dur": 4,
+     "end": 8.4,
+     "kind": "3D",
+     "transition": "smoothleft"
+    },
+    {
+     "id": "text3d_orbit",
+     "title": "3D 立体字 ±30° 环绕",
+     "file": "text3d_orbit.mp4",
+     "start": 8,
+     "dur": 4,
+     "end": 12,
+     "kind": "3D",
+     "transition": "fadeblack"
+    },
+    {
+     "id": "scenery",
+     "title": "风景 · 雪夜归人",
+     "file": "scenery.mp4",
+     "start": 11.6,
+     "dur": 3,
+     "end": 14.6,
+     "kind": "2D",
+     "transition": "fade"
+    },
+    {
+     "id": "tree3d_turntable",
+     "title": "光树 360° 转台",
+     "file": "tree3d_turntable.mp4",
+     "start": 14.2,
+     "dur": 5,
+     "end": 19.2,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "card_end",
+     "title": "片尾 · 完",
+     "file": "card_end.mp4",
+     "start": 18.8,
+     "dur": 3,
+     "end": 21.8,
+     "kind": "card",
+     "transition": null
+    }
+   ],
+   "transitions": [
+    "fade",
+    "fade",
+    "smoothleft",
+    "fadeblack",
+    "fade",
+    "fade"
+   ],
+   "transition": 0.4,
+   "fade_in": 0.5,
+   "fade_out": 0.6,
+   "poster": "posters/recipe_final_3d.jpg",
+   "posterAt": 5.6,
+   "contact": "../out/final_3d_contact.png"
+  },
+  {
+   "id": "final_all",
+   "title": "粒子涌现 · 全模块加长版（8 个内容模块）",
+   "note": "人物 / 白点图标星海 / 5 亿大爆炸 / 3D 字 / 海报 / 风景 / 蝴蝶 / 光树转台 全上",
+   "file": "final_all.mp4",
+   "dur": 32.6,
+   "modules": [
+    {
+     "id": "card_title",
+     "title": "片头 · 粒子涌现",
+     "file": "card_title.mp4",
+     "start": 0,
+     "dur": 2.2,
+     "end": 2.2,
+     "kind": "card",
+     "transition": "fade"
+    },
+    {
+     "id": "people",
+     "title": "人物 · 水墨卷轴",
+     "file": "people.mp4",
+     "start": 1.8,
+     "dur": 3,
+     "end": 4.8,
+     "kind": "2D",
+     "transition": "fade"
+    },
+    {
+     "id": "galaxy3d",
+     "title": "星海漩涡 v2 · 图标/光束",
+     "file": "galaxy3d.mp4",
+     "start": 4.4,
+     "dur": 4,
+     "end": 8.4,
+     "kind": "3D",
+     "transition": "fadeblack"
+    },
+    {
+     "id": "galaxy500m_final",
+     "title": "5 亿星海 · 大爆炸+HUD",
+     "file": "galaxy500m_final.mp4",
+     "start": 8,
+     "dur": 4,
+     "end": 12,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "text3d_orbit",
+     "title": "3D 立体字 ±30° 环绕",
+     "file": "text3d_orbit.mp4",
+     "start": 11.6,
+     "dur": 4,
+     "end": 15.6,
+     "kind": "3D",
+     "transition": "dissolve"
+    },
+    {
+     "id": "poster3d",
+     "title": "2.5D 海报立牌（MiDaS）",
+     "file": "poster3d.mp4",
+     "start": 15.2,
+     "dur": 4,
+     "end": 19.2,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "scenery",
+     "title": "风景 · 雪夜归人",
+     "file": "scenery.mp4",
+     "start": 18.8,
+     "dur": 3,
+     "end": 21.8,
+     "kind": "2D",
+     "transition": "fadeblack"
+    },
+    {
+     "id": "butterfly3d",
+     "title": "3D 蝴蝶 · 扇翅+HUD",
+     "file": "butterfly3d.mp4",
+     "start": 21.4,
+     "dur": 4,
+     "end": 25.4,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "tree3d_turntable",
+     "title": "光树 360° 转台",
+     "file": "tree3d_turntable.mp4",
+     "start": 25,
+     "dur": 5,
+     "end": 30,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "card_end",
+     "title": "片尾 · 完",
+     "file": "card_end.mp4",
+     "start": 29.6,
+     "dur": 3,
+     "end": 32.6,
+     "kind": "card",
+     "transition": null
+    }
+   ],
+   "transitions": [
+    "fade",
+    "fade",
+    "fadeblack",
+    "fade",
+    "dissolve",
+    "fade",
+    "fadeblack",
+    "fade",
+    "fade"
+   ],
+   "transition": 0.4,
+   "fade_in": 0.5,
+   "fade_out": 0.6,
+   "poster": "posters/recipe_final_all.jpg",
+   "posterAt": 8.6,
+   "contact": "../out/final_all_contact.png"
+  },
+  {
+   "id": "final_3d_5e",
+   "title": "粒子涌现 · 3D 升级版（5 亿星海）",
+   "note": "同 final_3d，只把星海模块换成 galaxy500m_final",
+   "file": "final_3d_5e.mp4",
+   "dur": 21.8,
+   "modules": [
+    {
+     "id": "card_title",
+     "title": "片头 · 粒子涌现",
+     "file": "card_title.mp4",
+     "start": 0,
+     "dur": 2.2,
+     "end": 2.2,
+     "kind": "card",
+     "transition": "fade"
+    },
+    {
+     "id": "people",
+     "title": "人物 · 水墨卷轴",
+     "file": "people.mp4",
+     "start": 1.8,
+     "dur": 3,
+     "end": 4.8,
+     "kind": "2D",
+     "transition": "fade"
+    },
+    {
+     "id": "galaxy500m_final",
+     "title": "5 亿星海 · 大爆炸+HUD",
+     "file": "galaxy500m_final.mp4",
+     "start": 4.4,
+     "dur": 4,
+     "end": 8.4,
+     "kind": "3D",
+     "transition": "smoothleft"
+    },
+    {
+     "id": "text3d_orbit",
+     "title": "3D 立体字 ±30° 环绕",
+     "file": "text3d_orbit.mp4",
+     "start": 8,
+     "dur": 4,
+     "end": 12,
+     "kind": "3D",
+     "transition": "fadeblack"
+    },
+    {
+     "id": "scenery",
+     "title": "风景 · 雪夜归人",
+     "file": "scenery.mp4",
+     "start": 11.6,
+     "dur": 3,
+     "end": 14.6,
+     "kind": "2D",
+     "transition": "fade"
+    },
+    {
+     "id": "tree3d_turntable",
+     "title": "光树 360° 转台",
+     "file": "tree3d_turntable.mp4",
+     "start": 14.2,
+     "dur": 5,
+     "end": 19.2,
+     "kind": "3D",
+     "transition": "fade"
+    },
+    {
+     "id": "card_end",
+     "title": "片尾 · 完",
+     "file": "card_end.mp4",
+     "start": 18.8,
+     "dur": 3,
+     "end": 21.8,
+     "kind": "card",
+     "transition": null
+    }
+   ],
+   "transitions": [
+    "fade",
+    "fade",
+    "smoothleft",
+    "fadeblack",
+    "fade",
+    "fade"
+   ],
+   "transition": 0.4,
+   "fade_in": 0.5,
+   "fade_out": 0.6,
+   "poster": "posters/recipe_final_3d_5e.jpg",
+   "posterAt": 5.6,
+   "contact": "../out/final_3d_5e_contact.png"
+  }
+ ]
+}

@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粒子涌现 · 公式说明</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0d10; color: #dfe5e9;
+         font: 15px/1.8 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 28px 24px 80px; }
+  .back { display: inline-block; color: #a9c7d6; text-decoration: none; font-size: 13.5px; margin-bottom: 22px; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 16px; color: #f2f5f7; font-weight: 600; }
+  h2 { font-size: 21px; margin: 40px 0 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); color: #f2f5f7; font-weight: 600; }
+  h3 { font-size: 17px; margin: 26px 0 8px; color: #eef2f5; font-weight: 600; }
+  p { margin: 10px 0; }
+  a { color: #a9c7d6; }
+  blockquote { margin: 12px 0; padding: 4px 16px; border-left: 2px solid rgba(255,255,255,.18); color: #909aa3; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .9em; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 4px; }
+  pre { background: #0f1318; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 14px 16px; overflow: auto; }
+  pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.6; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; display: block; overflow-x: auto; }
+  th, td { border: 1px solid rgba(255,255,255,.1); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: rgba(255,255,255,.04); font-weight: 600; }
+  hr { border: 0; border-top: 1px solid rgba(255,255,255,.1); margin: 28px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .foot { margin-top: 48px; font-size: 12px; color: #64707a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 返回粒子涌现</a>
+<h1>粒子涌现 · 公式说明（真坐标 + 真实遥测）</h1>
+<blockquote>
+<p>适用版本：<code>out/galaxy100m_final.mp4</code>、<code>galaxy200m_final.mp4</code>、<code>galaxy500m_final.mp4</code>（2026-12-19 真坐标 + 真实遥测 + 真跟踪/锁定 HUD）
+配套代码：<code>prep/track_landmarks.py</code>（选地标 → 变换 → 投影）、<code>prep/post_galaxy_truth.py</code>（量测 → 画 HUD）、<code>render/particle_render.cpp</code>（渲染器本体）
+数据：<code>out/truth_galaxy{100m,200m,500m}.json</code>（每帧地标/状态/雷达 blip）</p>
+</blockquote>
+<p>本文把所有用到的公式集中在一处：<strong>地标怎么挑 → 每帧怎么变换 → 怎么投影成屏幕像素 → 从原始帧量出哪些统计量 → 画面后期特效</strong>。</p>
+<hr />
+<h2>0. 一页速查（全部常数）</h2>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>值</th>
+<th>含义</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>N</code></td>
+<td>120</td>
+<td>帧数</td>
+<td>manifest <code>frames</code></td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>4.0 s</td>
+<td>时长</td>
+<td>manifest <code>seconds</code></td>
+</tr>
+<tr>
+<td><code>i</code></td>
+<td>0…119</td>
+<td>帧号</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td><code>i/(N−1)</code></td>
+<td>归一化时间</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>W, H</code></td>
+<td>1920, 1080</td>
+<td>分辨率</td>
+<td>固定</td>
+</tr>
+<tr>
+<td><code>fovY</code></td>
+<td>24°</td>
+<td>垂直视场</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>charge</code></td>
+<td>0.10</td>
+<td>蓄能时长（占 t）</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>bang</code></td>
+<td>0.32</td>
+<td>爆炸半径过冲幅度</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>bangRing</code></td>
+<td>0.80</td>
+<td>冲击环强度</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>flash</code></td>
+<td>2.5</td>
+<td>爆炸闪光幅度</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>spin</code></td>
+<td>2.2 rad</td>
+<td>总自转角（tA 0→1）</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>spinDiff</code></td>
+<td>0.50</td>
+<td>内圈加速系数</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>yaw</code></td>
+<td>−8° → 6°</td>
+<td>相机水平角（线性）</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>pitch</code></td>
+<td>−30° → −42°</td>
+<td>相机俯仰（线性）</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>dist</code></td>
+<td>3.4 → 2.4</td>
+<td>相机距离（线性推进）</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>targetY</code></td>
+<td>0.02</td>
+<td>画面中心对应的 y</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>R_MAX</code></td>
+<td>1.06</td>
+<td>银盘半径（r 归一化上限）</td>
+<td>生成器</td>
+</tr>
+<tr>
+<td><code>R_MIN</code>, <code>ARM_K</code>, <code>N_ARMS</code></td>
+<td>0.05, 2.05, 3</td>
+<td>对数螺旋参数</td>
+<td><code>gen_galaxy100m.py</code></td>
+</tr>
+<tr>
+<td><code>exposure / bloom / thresh</code></td>
+<td>0.024 / 0.12 / 0.35</td>
+<td>渲染曝光、泛光</td>
+<td>manifest</td>
+</tr>
+<tr>
+<td><code>ambient</code></td>
+<td>0.004, 0.006, 0.014</td>
+<td>暗部底色</td>
+<td>manifest</td>
+</tr>
+</tbody>
+</table>
+<p>完整 render 参数（<code>shots/manifest.json</code> → <code>galaxy100m.render</code>）：</p>
+<pre><code>--dist 3.4 --fov 24 --yaw -8 --yaw1 6 --pitch -30 --pitch1 -42 --dist1 2.4
+--target-y 0.02 --anim 1 --cam-linear 1 --scatter 0 --gather 1 --delay-y 0 --delay-rand 0
+--twinkle 0.3 --bang 0.32 --bang-ring 0.8 --flash 2.5 --spin 2.2 --spin-diff 0.5
+--exposure 0.024 --bloom 0.12 --bloom-thresh 0.35 --ambient 0.004,0.006,0.014 --charge 0.10
+</code></pre>
+<hr />
+<h2>1. 坐标与时间</h2>
+<ul>
+<li>银盘在 <strong>XZ 平面</strong>（y 是厚度），原点＝星系中心。</li>
+<li>盘面半径：<code>r = sqrt(x² + z²)</code>，<code>r ∈ [0, 1.06]</code>（1 world unit ≈ 星系半径）。</li>
+<li>角度：<code>θ = atan2(z, x)</code>。</li>
+<li>包裹：<code>wrap(a) = (a + π) mod 2π − π</code>。</li>
+<li>每帧时间：<code>t = i / 119</code>；蓄能后的有效时间：</li>
+</ul>
+<pre><code>tA = clamp( (t − charge) / (1 − charge), 0, 1 ) = clamp( (t − 0.10)/0.90, 0, 1 )
+</code></pre>
+<p><code>t = 0…0.10</code>（0–0.4 s）为蓄能：所有粒子都在原点；<code>tA</code> 用于展开 / 自转 / 冲击环 / 闪烁；相机仍按 <code>t</code> 线性走。</p>
+<hr />
+<h2>2. 地标粒子怎么选（<code>track_landmarks.py: scan_landmarks</code>）</h2>
+<p><strong>每粒评分</strong>：<code>metric = (R + G + B) · size</code>，取满足条件里的 <code>argmax</code>。</p>
+<pre><code>base(r) = ARM_K · ln(r / R_MIN) = 2.05 · ln(r / 0.05)
+arm     = mod( round( (θ − base(r)) / (2π/3) ), 3 )
+dθ      = wrap( θ − ( arm·2π/3 + base(r) ) )
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>条件（真实粒子）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心 CORE</td>
+<td><code>r &lt; 0.025</code>（size&gt;1 的亮粒）</td>
+</tr>
+<tr>
+<td>旋臂 ARM-1</td>
+<td><code>arm == 0</code>，<code>0.68 ≤ r ≤ 0.74</code>，<code>|dθ| &lt; 0.10</code></td>
+</tr>
+<tr>
+<td>旋臂 ARM-2</td>
+<td><code>arm == 1</code>，<code>0.66 ≤ r ≤ 0.72</code>，<code>|dθ| &lt; 0.10</code></td>
+</tr>
+<tr>
+<td>外缘 HALO</td>
+<td><code>arm == 0</code>，<code>0.84 ≤ r ≤ 0.90</code>，<code>|dθ| &lt; 0.10</code></td>
+</tr>
+<tr>
+<td>雷达 blips ×6</td>
+<td><code>0.35 ≤ r ≤ 0.88</code>，<code>|dθ| &lt; 0.08</code> 的亮粒，按 metric 降序贪心取 6 个（角度间隔 &gt; 0.75 rad）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>半径带刻意避开三层冲击环（0.60 / 0.80 / 0.92），并选在全程基本不出画的臂段；
+冲击环经过时地标也会被真实甩出画面（此时 HUD 显示 EDGE）。</p>
+</blockquote>
+<p><strong>选中的真实点云索引</strong>（<code>out/truth_*.json</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>shot</th>
+<th>CORE</th>
+<th>ARM-1</th>
+<th>ARM-2</th>
+<th>HALO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>galaxy100m</td>
+<td><code>30207701</code></td>
+<td><code>91184725</code></td>
+<td><code>91440942</code></td>
+<td><code>91453003</code></td>
+</tr>
+<tr>
+<td>galaxy200m</td>
+<td><code>30207701</code></td>
+<td><code>178405305</code></td>
+<td><code>179738703</code></td>
+<td><code>179749504</code></td>
+</tr>
+<tr>
+<td>galaxy500m</td>
+<td><code>216218387</code></td>
+<td><code>444393635</code></td>
+<td><code>444648568</code></td>
+<td><code>444659053</code></td>
+</tr>
+</tbody>
+</table>
+<p>（每个 shot 另有 6 个 blip 索引，见 <code>truth_*.json → blips[].idx</code>。）</p>
+<hr />
+<h2>3. 每帧动画变换（与 <code>render/particle_render.cpp</code> 逐项一致）</h2>
+<p>目标位置 <code>(x0, y0, z0)</code> 取点云原始值（<code>pos[idx]</code>）。</p>
+<h3>3.1 展开（gather；本片 <code>scatter=0, gather=1, delay=0</code>）</h3>
+<pre><code>ee = 1 − (1 − tA)³
+x ← x0·ee
+z ← z0·ee
+yw ← 0.02 + (y0 − 0.02)·ee          # scatter=0 时起始 sy0 = 0.02
+</code></pre>
+<h3>3.2 差速自转（绕 Y 轴）</h3>
+<pre><code>r  = sqrt(x² + z²)
+ff = max( 1 + spinDiff·(1 − r/1.15), 0.25 )     = max(1 + 0.5·(1 − r/1.15), 0.25)
+α  = spin · tA · ff                              = 2.2 · tA · ff
+x' =  x·cos α + z·sin α
+z' = −x·sin α + z·cos α
+</code></pre>
+<h3>3.3 大爆炸过冲（bang）</h3>
+<pre><code>os = 1 + bang · exp( −((tA − 0.40)/0.24)² )      = 1 + 0.32·exp(…)
+</code></pre>
+<h3>3.4 三层冲击环</h3>
+<pre><code>k1 = 0.85 · exp(−((r − 0.60)/0.11)²) · exp(−((tA − 0.40)/0.15)²)
+k2 = 0.45 · exp(−((r − 0.80)/0.11)²) · exp(−((tA − 0.45)/0.15)²)
+k3 = 0.50 · exp(−((r − 0.92)/0.12)²) · exp(−((tA − 0.50)/0.15)²)
+re = 1 + bangRing · (k1 + k2 + k3)               = 1 + 0.80·(k1+k2+k3)
+</code></pre>
+<h3>3.5 合成</h3>
+<pre><code>x ← x · os · re
+z ← z · os · re
+yw ← yw · os
+y ← yw − targetY                                  (targetY = 0.02)
+</code></pre>
+<p><strong>数据流 <code>BANG</code> 行的 <code>ringPeak</code></strong>：把径向高斯取峰值 1 的「环包络」：</p>
+<pre><code>ringPeak = 1 + bangRing · [ 0.85·e^(−((tA−0.40)/0.15)²)
+                          + 0.45·e^(−((tA−0.45)/0.15)²)
+                          + 0.50·e^(−((tA−0.50)/0.15)²) ]
+</code></pre>
+<p><code>truth_*.json → state[i]</code> 存：<code>tA, ee, os, ringPeak</code>。</p>
+<hr />
+<h2>4. 相机与投影</h2>
+<pre><code>yawE   = yaw   + (yaw1   − yaw  )·t = −8  + 14·t
+pitchE = pitch + (pitch1 − pitch)·t = −30 − 12·t
+distE  = dist  + (dist1  − dist )·t = 3.4 − 1.0·t
+
+cyaw = cos(yawE),  syaw = sin(yawE)
+cpit = cos(pitchE), spit = sin(pitchE)
+
+x1 =  x·cyaw + z·syaw
+z1 = −x·syaw + z·cyaw
+y2 =  y·cpit − z1·spit
+z2 =  y·spit + z1·cpit
+
+depth = distE − z2
+f     = (H/2) / tan(fovY/2) = 540 / tan(12°) = 2540.5
+sc    = f / depth
+sx    = 960 + x1 · sc
+sy    = 540 − y2 · sc
+</code></pre>
+<h3>4.1 HUD 状态判定（<code>truth.per_frame[j]</code>）</h3>
+<pre><code>ready = t ≥ charge + 1e-6               # 蓄能阶段不显示数值（显示 --- (charge)）
+on    = 0 ≤ sx &lt; 1920 且 0 ≤ sy &lt; 1080 且 depth &gt; 0.2
+edge  = sx &lt; 40 或 sx &gt; 1580 或 sy &lt; 120 或 sy &gt; 1040
+</code></pre>
+<ul>
+<li><strong>EDGE 显示</strong>：准星钳到可视区 <code>cx = clamp(sx, 44, 1570)</code>，<code>cy = clamp(sy, 124, 920)</code>，加琥珀圈 + <code>EDGE</code> 字；数值仍是真实的 <code>x,z,r,px</code>。</li>
+<li>右侧标签显示：<code>x=±0.00 z=±0.00</code>（银盘坐标）、<code>r=0.00</code>（盘面半径）、<code>px x,y</code>（真实屏幕投影）。</li>
+</ul>
+<hr />
+<h2>5. 从「未加 HUD 的原始帧」量出来的遥测（<code>post_galaxy_truth.py: measure</code>）</h2>
+<p>原始帧 = <code>out/galaxy*m.mp4</code>（只有渲染器输出，无色散/光斑/HUD）。</p>
+<h3>5.1 亮度与加权</h3>
+<pre><code>L(x,y) = (0.2126·R + 0.7152·G + 0.0722·B) · 255      R,G,B ∈ [0,1] → L ∈ [0,255]
+w = L²                                                亮度平方权重
+</code></pre>
+<h3>5.2 数据流 15 行对应公式</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>键</th>
+<th>公式 / 说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>FRAME</td>
+<td><code>i / 119</code>，<code>t = i/119</code>（秒 = t·4.0）</td>
+</tr>
+<tr>
+<td>01</td>
+<td>LUMA</td>
+<td><code>mean = (1/N)ΣL</code>；<code>p99 = percentile(L,99)</code>；<code>max = max L</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td>SAT≥250</td>
+<td><code>sat = #{L ≥ 250} / N</code>（<code>sat_px</code> 为像素数）</td>
+</tr>
+<tr>
+<td>03</td>
+<td>CENTROID</td>
+<td><code>Cx = Σ w·x / Σ w</code>；<code>Cy = Σ w·y / Σ w</code>（L² 加权质心）</td>
+</tr>
+<tr>
+<td>04</td>
+<td>CORE PEAK</td>
+<td><code>argmax L</code> → <code>(pkx, pky)</code>，<code>L = max</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td>RADIAL</td>
+<td><code>R_GYR = sqrt( Σ w·((x−960)²+(y−540)²) / Σw )</code>；<code>r_half</code> 见 5.3</td>
+</tr>
+<tr>
+<td>06–09</td>
+<td>CORE/ARM-1/ARM-2/HALO</td>
+<td>地标 <code>x,z,r</code> + 是否 EDGE（来自 truth）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>BANG</td>
+<td><code>ee, os, ringPeak</code>（来自 truth.state）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>MOTION</td>
+<td><code>dL = mean|L_i − L_{i−1}|</code>（1/4 抽样亮度图 480×270，相邻帧平均绝对差）</td>
+</tr>
+<tr>
+<td>12</td>
+<td>TRACK</td>
+<td><code>tracked/4</code> + 状态（TRACKING / ACQUIRING / LOCKED）——见 §5.6</td>
+</tr>
+<tr>
+<td>13</td>
+<td>CRC32</td>
+<td><code>zlib.crc32( uint8(RGB 全帧 bytes) ) &amp; 0xFFFFFFFF</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>SRC</td>
+<td>点云文件名 + GB：<code>galaxy_500m.bin 8.85 GB</code> 等</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 r_half（半亮环带半径）</h3>
+<pre><code>r_bin = floor( r_px / 960 · 32 )        r_px = sqrt((x−960)²+(y−540)²)，32 个 30px 环带
+prof_k = (1/|bin_k|) · Σ_{bin_k} L      （环带内平均亮度）
+half   = 0.5 · prof_0                   （中心环带≈饱和）
+r_half = 30 · min{ k ≥ 1 : prof_k &lt; half }
+</code></pre>
+<p>注：<code>R_GYR</code> 与 <code>r_half</code> 的 r 以<strong>画面中心 (960,540) = 相机光轴</strong>为原点（不是光学质心）；<code>CENTROID</code> 才是光学质心。</p>
+<h3>5.4 SIGNAL 波形（真实「帧平均亮度历史」）</h3>
+<pre><code>hist[i] = mean(L_i)                     （对 120 帧预扫一遍）
+x_k = 760 + 390·k/(N−1)
+y_k = 1038 − (hist[k]/max(hist))·32
+</code></pre>
+<ul>
+<li>暗线：全片 120 帧；亮线：已播放段 <code>0…i</code>；游标：(x_i, y_i) 琥珀点</li>
+<li>文字：<code>now hist[i]</code>，<code>peak max(hist) @ f{argmax}</code>；x 轴 f000 / f040 / f080 / f119</li>
+</ul>
+<h3>5.5 雷达 6 个 blip（真实亮点的盘面极角 / 半径）</h3>
+<pre><code>a  = atan2(z, x)          rr = r / R_MAX = r / 1.06
+屏幕：bx = 1772 + cos(a)·62·0.88·rr
+      by =  890 + sin(a)·62·0.88·rr
+点亮：al = 0.25 + 0.75 · max(0, 1 − ((ang − a) mod 2π)/1.4)
+      ang = spin · tA = 2.2 · tA            ← 扫描角 = 星系真实自转角（不再按时间乱转）
+</code></pre>
+<h3>5.6 其余 HUD 元素：现在也都是真算的（不再有 UI 节奏）</h3>
+<table>
+<thead>
+<tr>
+<th>HUD 元素</th>
+<th>旧做法（装饰）</th>
+<th>现在（真实）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>右上 <strong>TRACK%</strong></td>
+<td><code>min(1,t/0.90)·100</code></td>
+<td><code>pct = tracked/4·100</code>，<code>tracked = #{地标: ready 且非 EDGE}</code>；状态：<code>tracked=4 &amp; i&lt;lock_i</code> → TRACKING 4/4；<code>tracked&lt;4</code> → ACQUIRING n/4；<code>i ≥ lock_i</code> → LOCKED</td>
+</tr>
+<tr>
+<td>状态文字</td>
+<td>SCANNING→LOCKED</td>
+<td>TRACKING 4/4 → ACQUIRING n/4（冲击环把地标甩出画面时真的掉到 3/4、2/4）→ LOCKED</td>
+</tr>
+<tr>
+<td><strong>扫描线 y</strong></td>
+<td><code>y = 0.83 − 1.66·min(t/0.90)</code></td>
+<td>真实最亮行：<code>rowpk = argmax_row Σ_x L(x,y)</code>；标签 <code>SCAN ROW y=… (max ΣL …)</code></td>
+</tr>
+<tr>
+<td><strong>雷达扫描角</strong></td>
+<td><code>(t·3.2+0.4)·2π</code></td>
+<td><code>ang = spin·tA = 2.2·tA</code>（星系自转角）</td>
+</tr>
+<tr>
+<td><strong>时间码</strong></td>
+<td><code>T+ t·4.0</code></td>
+<td>改为 <code>T+%05.2fs  f%03d  tA %.2f</code>：真实帧时间 + 帧号 + 真实动画时间 tA</td>
+</tr>
+<tr>
+<td><strong>REC 闪烁</strong></td>
+<td><code>i%20&lt;12</code> 固定闪</td>
+<td>换成 <strong>MOTION</strong>：<code>dL = mean|L_i − L_{i−1}|</code>（480×270 抽样亮度，相邻帧差）；<code>dL ≥ 0.4</code> 显示实心 ● MOTION，否则 ○ STATIC（蓄能时 STATIC）</td>
+</tr>
+<tr>
+<td><strong>LOCKED 闪白 / 横幅</strong></td>
+<td>固定 <code>t ≥ 0.90</code></td>
+<td><strong>真实重新捕获帧</strong> <code>lock_i</code>：4 个地标全部 ready 且非 EDGE、且 <code>tA ≥ 0.5</code> 的第一帧 → 闪白 <code>0.80·e^(−((t−t_lock)/0.013)²)</code>，<code>t_lock = lock_i/119</code>；横幅 <code>LOCK ACQUIRED … LOCKED AT f0xx</code> 从这一帧开始</td>
+</tr>
+<tr>
+<td>底部 <strong>TRACK 条</strong></td>
+<td>PARTICLE FIELD（跟 SCAN% 走）</td>
+<td><code>█</code>×tracked + <code>░</code>×(4−tracked) + <code>n/4 LANDMARKS · LOCK f0xx</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>三个 shot 的真实锁定帧</strong>（由 truth 自动算出，不是写死的）：</p>
+<table>
+<thead>
+<tr>
+<th>shot</th>
+<th>tracked 时间线（0–119 帧）</th>
+<th>lock_i</th>
+<th>t_lock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>galaxy100m</td>
+<td>0–11:0 → 12–48:4 → 49–57:3 → 58–75:2 → 76:3 → 77–119:4</td>
+<td><strong>f077</strong></td>
+<td>0.647</td>
+</tr>
+<tr>
+<td>galaxy200m</td>
+<td>0–11:0 → 12–48:4 → 49–55:3 → 56–73:2 → 74–79:3 → 80–119:4</td>
+<td><strong>f080</strong></td>
+<td>0.672</td>
+</tr>
+<tr>
+<td>galaxy500m</td>
+<td>0–11:0 → 12–47:4 → 48–56:3 → 57–74:2 → 75–119:4</td>
+<td><strong>f075</strong></td>
+<td>0.630</td>
+</tr>
+</tbody>
+</table>
+<p>读法：蓄能（0）→ 展开后被 4/4 跟踪（TRACKING）→ 冲击环把 ARM-2 / HALO 甩出画面（掉到 3/4→2/4 ACQUIRING）→ 它们回画后重新捕获 4/4 → LOCKED + 闪白。</p>
+<hr />
+<h2>6. 算例（500m 末帧 · ARM-1，索引 444393635）</h2>
+<pre><code>target  (0.43, −0.0052, −0.53)
+t=1 → tA=1, ee=1 → x=0.43, z=−0.53
+r = 0.6825 → ff = 1 + 0.5·(1 − 0.6825/1.15) = 1.2033
+α = 2.2·1·1.2033 = 2.647 rad
+x' =  0.43·cos α + (−0.53)·sin α = −0.6302
+z' = −0.43·sin α + (−0.53)·cos α =  0.2621
+os = 1 + 0.32·e^(−((1−0.40)/0.24)²) = 1.0006 ;  re ≈ 1
+x = −0.6305 , z = 0.2623
+yawE = 6°, pitchE = −42°, distE = 2.4, y = −0.0052 − 0.02 = −0.0252
+x1 = −0.5993 , z1 = 0.3266 , y2 = 0.1998 , z2 = 0.2596
+depth = 2.4 − 0.2596 = 2.1404
+sc    = 2540.5 / 2.1404 = 1187.0
+sx = 960 + (−0.5993)·1187.0 = 248.6   （JSON: 248.4）
+sy = 540 − ( 0.1998)·1187.0 = 302.8   （JSON: 302.4）
+→ 标签：x−0.63  z+0.26  r0.68  px 248,302
+</code></pre>
+<p>（小数差异来自 JSON 四舍五入与 float32。）</p>
+<hr />
+<h2>7. 画面后期特效公式（<code>post_galaxy_truth.py</code> / <code>post_galaxy.py</code>，非测量）</h2>
+<pre><code>色散：R 通道缩放 1.0016、B 缩放 0.9984（绕 (960,525)）：
+      src = (coord − c)/s + c ；G 不动
+LOCK 闪白：+ 0.80 · exp( −((t − t_lock)/0.013)² )，t_lock = lock_i/119（真实重新捕获帧；100m=f077 / 200m=f080 / 500m=f075）
+光晕：  0.11·exp(−r²/(2·80²)) + 0.05·exp(−r²/(2·260²))（暖色 ×amp）
+横向拉丝：exp(−(dy/2.4)²) · exp(−(|dx|/340)^1.7) · 0.30（冷蓝 ×amp）
+2 条斜星芒：exp(−(perp/1.8)²) · exp(−(|along|/L)^1.5) · a   (22°: L=310,a=.16；108°: L=190,a=.11)
+6 个 ghost：沿 −22° 轴偏移 170/320/480/−140/−280/−420 px，半径 16/26/14/30/46/74 的软圆
+amp = 1 + 2.4·exp(−8t)      （开场更亮）
+</code></pre>
+<hr />
+<h2>8. 渲染器内部公式（<code>render/particle_render.cpp</code>）</h2>
+<pre><code>投影：与 §4 相同（C++ 用 float32；这里是它的数学定义）
+蓄能/闪光亮度：
+    tf = t − charge
+    t &lt; charge : fm = 0.30 + 1.70·(t/charge)³
+    t ≥ charge : fm = 1 + flash·exp(−max(0,tf)·8)      (flash = 2.5)
+闪烁：tw = 1 − twinkle + twinkle·sin(2π·(3.2·tA + h5))   (twinkle=0.3)
+      h5、h1..h4 来自整数哈希：
+      v ← v·747796405 + 2891336453
+      v ← ((v &gt;&gt; ((v&gt;&gt;28)+4)) ^ v) · 277803737
+      v ← (v&gt;&gt;22) ^ v ;  h = (v &amp; 0xFFFFFF)/2^24
+粒子 splat：
+    size ≤ 1.45 → 1px 双线性（4 次加法）
+    size &gt;  1.45 → 高斯核：σ = 0.55·size，rad = ceil(3σ)，w = exp(−(dx²+dy²)/(2σ²))·2
+深度衰减：att = (distE/depth)²
+bloom：
+    对 (exposure·sum) 后 lum 求 k = max(0, lum − bloomThr)/(lum + 1e-4)
+    1/4 下采样 → 高斯模糊 → 上采样加回（bloom 强度 × bloom）
+色调映射：v' = 1 − exp(−max(0, v)) ；  gamma 1/2.2  → 8bit
+</code></pre>
+<hr />
+<h2>9. 验证（预测的 (sx,sy) 是否真的落在亮粒上）</h2>
+<p>500m 抽帧，预测点周围 13×13 窗口的平均亮度（0–255）vs 帧均值：</p>
+<table>
+<thead>
+<tr>
+<th>帧</th>
+<th>帧均值</th>
+<th>CORE</th>
+<th>ARM-1</th>
+<th>ARM-2</th>
+<th>HALO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f30 (t=0.25)</td>
+<td>53.4</td>
+<td>255.0</td>
+<td>223.6</td>
+<td>230.7</td>
+<td>241.6</td>
+</tr>
+<tr>
+<td>f66 (t=0.55)</td>
+<td>71.2</td>
+<td>255.0</td>
+<td>103.9</td>
+<td>86.9</td>
+<td>EDGE</td>
+</tr>
+<tr>
+<td>末帧 (t=1)</td>
+<td>81.4</td>
+<td>255.0</td>
+<td>89.1</td>
+<td>119.4</td>
+<td>110.0</td>
+</tr>
+</tbody>
+</table>
+<p>→ 预测点都落在亮粒/亮团上（饱和或显著高于帧均值）。</p>
+<p>100m f065 实测遥测（可用于回归对比）：</p>
+<pre><code>LUMA mean 51.52  p99 253  max 255
+SAT&gt;=250 1.83% (37844 px)
+CENTROID (959,551)
+CORE PEAK px(992,496) L=255
+R_GYR 382px   r_half 180px
+BANG ee 0.87  os 1.27  ringPeak 2.18
+CRC32 0x802C24FD
+SIGNAL now 51.5  peak 57.9 @ f119
+</code></pre>
+<hr />
+<h2>10. 复现</h2>
+<pre><code class="language-powershell">cd &quot;D:\deepseek文件区\粒子涌现&quot;
+$PY = &quot;D:\deepseek文件区\粒子涌现\.venv\Scripts\python.exe&quot;
+
+# ① 点云 → 地标每帧真值（x,z,r,sx,sy,on,edge,ready + state + blip a/rr）
+&amp; $PY -X utf8 prep\track_landmarks.py --shot galaxy500m        # 100m / 200m / 500m 都可
+
+# ② 真坐标 + 真实遥测 HUD → out\galaxy500m_final.mp4 (+gif+静帧)
+&amp; $PY -X utf8 prep\post_galaxy_truth.py --shot galaxy500m
+
+# ③ 重拼模块成片 &amp; 前端
+&amp; $PY -X utf8 prep\assemble_film.py --recipe final_all
+cd web; node scripts/sync-data.mjs --posters; npm run build
+</code></pre>
+<hr />
+<h2>11. 现在还有哪些是「非测量」的</h2>
+<p><strong>已经没有了</strong> —— 原先那批「按时间走的 UI 节奏」已全部转成真算/实测（见 §5.6）：</p>
+<ul>
+<li>SCAN% → <strong>TRACK%</strong> = 画面内地标数/4（真实跟踪率）</li>
+<li>扫描线 → <strong>最亮行</strong> <code>argmax_row ΣL</code></li>
+<li>雷达扫描角 → <strong>自转角</strong> <code>spin·tA</code></li>
+<li>时间码 → 帧时间 + <code>f</code> + <code>tA</code>（都是真实量）</li>
+<li>REC 闪烁 → <strong>MOTION</strong> <code>dL = mean|L_i−L_{i−1}|</code></li>
+<li>LOCKED 闪白/横幅 → 绑定<strong>真实重新捕获帧</strong> <code>lock_i</code>（f077 / f080 / f075）</li>
+</ul>
+<p>剩下的非测量项只有：<strong>画面特效</strong>（色散、光晕、拉丝、星芒、ghost、闪白幅度 0.80，见 §7）和<strong>参数文本</strong>（<code>MODE:</code>、<code>FLASH 2.5</code>、<code>TWINKLE 0.30</code> 等固定参数说明）。这些属于美术/参数，不是读数。</p>
+<hr />
+<p><em>文件：<code>粒子涌现_公式说明.md</code> · 2026-12-19 · 对应代码 <code>prep/track_landmarks.py</code>、<code>prep/post_galaxy_truth.py</code>、<code>render/particle_render.cpp</code></em></p>
+<hr />
+<h2>修订记录</h2>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>日期</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1</td>
+<td>2026-12-19 夜</td>
+<td>初版：地标选取 / 变换 / 投影 / 遥测（数据流、波形、雷达 blip）/ 算例 / 验证</td>
+</tr>
+<tr>
+<td>v2</td>
+<td>2026-12-20 凌晨</td>
+<td>收尾：SCAN%→TRACK%、扫描线→最亮行、雷达扫描角→自转角、时间码→f+tA、REC→MOTION、LOCKED 闪白→真实 lock_i；数据流 14→15 行（加 MOTION）；新增 §5.6（含锁定帧表）；§11 重写</td>
+</tr>
+</tbody>
+</table>
+  <div class="foot">原始 markdown：<a href="/docs/formula.md">/docs/formula.md</a> · 由 web/scripts/build_formula_page.py 生成</div>
+</div>
+</body>
+</html>

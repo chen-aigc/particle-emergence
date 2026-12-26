@@ -1,0 +1,21 @@
+# 密钥（绝不要提交）
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 前端
+web/node_modules/
+
+# 大体积产物 / 中间文件（按需取消忽略）
+out/
+shots/
+work/
+dragon/
+backup_20261219_pre500m/
+server/jobs/*.json
+server/*.log
+*.bak
+*.bak_before_standalone

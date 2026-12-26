@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "recipes": {
+    "final_3d": {
+      "title": "粒子涌现 · 3D 升级版（正片 5 段 + 片头片尾）",
+      "note": "原五段叙事，把星海换成 1 亿大爆炸、文字换成 3D 立体字、光树换成 360° 转台",
+      "modules": ["card_title", "people", "galaxy100m_final", "text3d_orbit", "scenery", "tree3d_turntable", "card_end"],
+      "transitions": ["fade", "fade", "smoothleft", "fadeblack", "fade", "fade"],
+      "transition": 0.4,
+      "fade_in": 0.5,
+      "fade_out": 0.6,
+      "crf": 17
+    },
+    "final_all": {
+      "title": "粒子涌现 · 全模块加长版（8 个内容模块）",
+      "note": "人物 / 白点图标星海 / 5 亿大爆炸 / 3D 字 / 海报 / 风景 / 蝴蝶 / 光树转台 全上",
+      "modules": ["card_title", "people", "galaxy3d", "galaxy500m_final", "text3d_orbit", "poster3d", "scenery", "butterfly3d", "tree3d_turntable", "card_end"],
+      "transitions": ["fade", "fade", "fadeblack", "fade", "dissolve", "fade", "fadeblack", "fade", "fade"],
+      "transition": 0.4,
+      "fade_in": 0.5,
+      "fade_out": 0.6,
+      "crf": 17
+    },
+    "final_3d_5e": {
+      "title": "粒子涌现 · 3D 升级版（5 亿星海）",
+      "note": "同 final_3d，只把星海模块换成 galaxy500m_final",
+      "modules": ["card_title", "people", "galaxy500m_final", "text3d_orbit", "scenery", "tree3d_turntable", "card_end"],
+      "transitions": ["fade", "fade", "smoothleft", "fadeblack", "fade", "fade"],
+      "transition": 0.4,
+      "fade_in": 0.5,
+      "fade_out": 0.6,
+      "crf": 17
+    }
+  }
+}

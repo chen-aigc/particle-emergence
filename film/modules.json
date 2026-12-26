@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "modules": {
+    "card_title": {
+      "title": "片头 · 粒子涌现",
+      "file": "card_title.mp4",
+      "kind": "card",
+      "at": 1.0
+    },
+    "card_end": {
+      "title": "片尾 · 完",
+      "file": "card_end.mp4",
+      "kind": "card",
+      "at": 1.3
+    },
+    "people": {
+      "title": "人物 · 水墨卷轴",
+      "file": "people.mp4",
+      "kind": "2D 像素",
+      "at": 1.4
+    },
+    "galaxy": {
+      "title": "星海漩涡 20M",
+      "file": "galaxy.mp4",
+      "kind": "2D 粒子",
+      "at": 2.4
+    },
+    "text": {
+      "title": "文字 · 粒子涌现",
+      "file": "text.mp4",
+      "kind": "2D 粒子",
+      "at": 2.0
+    },
+    "scenery": {
+      "title": "风景 · 雪夜归人",
+      "file": "scenery.mp4",
+      "kind": "2D 像素",
+      "at": 1.4
+    },
+    "tree": {
+      "title": "光粒子树 5M",
+      "file": "tree.mp4",
+      "kind": "2D 粒子",
+      "at": 2.6
+    },
+    "galaxy3d": {
+      "title": "星海漩涡 v2 · 图标/光束",
+      "file": "galaxy3d.mp4",
+      "kind": "3D 粒子",
+      "at": 2.0
+    },
+    "galaxy100m_final": {
+      "title": "1 亿星海 · 大爆炸+HUD",
+      "file": "galaxy100m_final.mp4",
+      "kind": "3D 粒子",
+      "at": 2.3
+    },
+    "galaxy200m_final": {
+      "title": "2 亿星海 · 大爆炸+HUD",
+      "file": "galaxy200m_final.mp4",
+      "kind": "3D 粒子",
+      "at": 2.3
+    },
+    "galaxy500m_final": {
+      "title": "5 亿星海 · 大爆炸+HUD",
+      "file": "galaxy500m_final.mp4",
+      "kind": "3D 粒子",
+      "at": 2.3
+    },
+    "text3d_orbit": {
+      "title": "3D 立体字 ±30° 环绕",
+      "file": "text3d_orbit.mp4",
+      "kind": "3D 粒子",
+      "at": 1.9
+    },
+    "poster3d": {
+      "title": "2.5D 海报立牌（MiDaS）",
+      "file": "poster3d.mp4",
+      "kind": "3D 粒子",
+      "at": 2.0
+    },
+    "butterfly3d": {
+      "title": "3D 蝴蝶 · 扇翅+HUD",
+      "file": "butterfly3d.mp4",
+      "kind": "3D 粒子",
+      "at": 1.7
+    },
+    "tree3d_turntable": {
+      "title": "光树 360° 转台",
+      "file": "tree3d_turntable.mp4",
+      "kind": "3D 粒子",
+      "at": 2.2
+    },
+    "milkyway_mini": {
+      "title": "缩小的银河系 · 100M 写实",
+      "file": "milkyway_mini.mp4",
+      "kind": "3D 粒子",
+      "at": 2.6
+    },
+    "ngc1300_particles": {
+      "title": "NGC 1300 · 2 亿粒子复刻 · 6s",
+      "file": "ngc1300_200m_v5.mp4",
+      "kind": "3D 粒子",
+      "at": 3.0
+    },
+    "ai_ai1226165128ead": {
+      "title": "AI · 一条发光的蓝色鲸鱼在星海中缓缓游",
+      "file": "ai_ai1226165128ead.mp4",
+      "kind": "AI 生成",
+      "at": 2.0
+    },
+    "ai_ai122617590468b": {
+      "title": "AI · 独立版测试：一条发光的金色小鱼在",
+      "file": "ai_ai122617590468b.mp4",
+      "kind": "AI 生成",
+      "at": 2.0
+    }
+  }
+}

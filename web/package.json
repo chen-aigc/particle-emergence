@@ -1,0 +1,21 @@
+{
+  "name": "particle-emergence-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "粒子涌现 · 模块化 3D 粒子短片作品集（Vue 3 + Vite）",
+  "scripts": {
+    "sync": "node scripts/sync-data.mjs",
+    "posters": "node scripts/sync-data.mjs --posters",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.7"
+  }
+}

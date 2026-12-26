@@ -1,0 +1,10 @@
+{
+  "name": "my_cut",
+  "title": "我的拼片 · 5 亿星海 → 蝴蝶 → 光树",
+  "modules": ["card_title", "galaxy500m_final", "butterfly3d", "tree3d_turntable", "card_end"],
+  "transitions": ["fade", "fadeblack", "dissolve", "fade"],
+  "transition": 0.4,
+  "fade_in": 0.5,
+  "fade_out": 0.6,
+  "crf": 17
+}

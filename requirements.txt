@@ -1,0 +1,21 @@
+# 粒子涌现 · 独立运行环境（Python 3.10+，实测 3.12）
+# 创建环境并安装：
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# ---- 后端（FastAPI 服务 / 制作界面 API）——必需；AI 调用只用 Python 标准库 ----
+fastapi>=0.110
+uvicorn>=0.29
+
+# ---- 离线粒子管线 / 工具脚本（prep/*.py，重新生成点云时才需要）----
+numpy>=1.26
+Pillow>=10.0
+scipy>=1.11
+opencv-python>=4.9
+
+# ---- 可选：仅少数脚本（深度估计 depth_poster.py 等）需要，体积较大 ----
+# torch>=2.2
+# torchvision>=0.17
+
+# ---- 文档：重新生成公式页（web/scripts/build_formula_page.py）时需要 ----
+markdown>=3.5

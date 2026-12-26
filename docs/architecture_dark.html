@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>粒子涌现 · 系统架构</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#0f1318; --card:#141a20; --card2:#11161b;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.14);
+    --text:#dfe9ef; --body:#aebfc8; --muted:#7f95a1; --dim:#6f8591;
+    --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+    --sans:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    --ac-front:#8fb8c9; --ac-be:#7ec79b; --ac-exec:#e0b877; --ac-ai:#c9a0d6; --ac-data:#a9c7d6; --ac-ext:#e0b877;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  body{width:2000px;height:1600px;position:relative;overflow:hidden;font-family:var(--sans);color:var(--body);-webkit-font-smoothing:antialiased;}
+  .abs{position:absolute;}
+  h1{margin:0;position:absolute;left:64px;top:40px;font-size:40px;line-height:1.1;font-weight:700;color:#eef4f8;letter-spacing:1px;}
+  .sub{position:absolute;left:66px;top:100px;font-size:15px;color:#8fa3ae;letter-spacing:.2px;}
+  .meta{position:absolute;right:64px;top:54px;text-align:right;font-size:12.5px;line-height:1.8;color:var(--muted);}
+  .meta b{color:#b9cbd6;font-weight:500;}
+
+  .layer{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;}
+  .lt{position:absolute;left:24px;top:14px;font-size:17px;font-weight:600;color:#dfe9ef;letter-spacing:.3px;line-height:1.4;}
+  .ln{position:absolute;right:24px;top:19px;font-size:11.5px;color:#71858f;}
+  .cap{position:absolute;left:24px;top:244px;font-size:12px;color:var(--dim);letter-spacing:.3px;}
+
+  .card{position:absolute;background:var(--card);border:1px solid rgba(255,255,255,.075);border-left:2px solid var(--ac);border-radius:7px;padding:11px 14px 10px 14px;color:var(--body);font-size:12.5px;line-height:1.68;}
+  .card h3{margin:0 0 5px;font-size:14px;line-height:1.45;font-weight:600;color:#e3edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card h3 small{font-size:10.5px;font-weight:400;color:#6f8591;font-family:var(--mono);margin-left:2px;}
+  .card .l{display:block;}
+  .card .k{font-family:var(--mono);font-size:11.5px;color:#c9dbe4;}
+  .card.sm{font-size:12px;line-height:1.65;padding:10px 12px 9px 12px;}
+  .card.sm h3{font-size:13px;margin-bottom:4px;}
+  .card.mono h3{font-family:var(--mono);font-size:12px;font-weight:600;}
+  .card .f{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.1);color:#8fb8c9;font-size:11px;line-height:1.65;font-family:var(--mono);}
+  .card .hl{color:#c7d8e1;}
+
+  /* 关键数字 */
+  .kn{padding:16px 24px 14px 24px;}
+  .knt{font-size:17px;font-weight:600;color:#dfe9ef;margin-bottom:10px;letter-spacing:.3px;}
+  .kn .l{display:block;font-size:13px;line-height:1.9;color:#aebfc8;}
+  .kn .l b{font-family:var(--mono);font-weight:400;color:#e3edf3;}
+  .kn .l i{font-style:normal;color:#7f95a1;}
+
+  .ft{position:absolute;left:64px;top:1562px;font-size:11.5px;color:#6f8591;letter-spacing:.2px;}
+  .ft b{color:#8fa3ae;font-weight:500;}
+
+  svg.wires{position:absolute;left:0;top:0;width:2000px;height:1600px;pointer-events:none;}
+  svg.wires text{font-family:var(--sans);fill:#7f95a1;letter-spacing:.2px;}
+  svg.wires text.mono{font-family:var(--mono);font-size:11px;fill:#8fa3ae;}
+  svg.wires text.strong{fill:#a9bcc7;}
+</style>
+</head>
+<body>
+
+<h1>粒子涌现 · 系统架构</h1>
+<div class="sub">Vue 3 前端 → FastAPI 本地后端 → 拼片 / AI 镜头 / AI 助手 → 成片与素材库 · 单一事实来源：film/ 与 out/</div>
+<div class="meta">
+  <div><b>本地运行</b> · 后端 127.0.0.1:8787 · 前端预览 127.0.0.1:4173</div>
+  <div><b>密钥只在后端</b>（manju/.env）· 前端不接触任何 API Key</div>
+</div>
+
+<!-- ============================ 前端 ============================ -->
+<div class="layer" style="left:64px;top:130px;width:1436px;height:300px;border-left:2px solid var(--ac-front);">
+  <div class="lt">浏览器 · 前端 web/ — Vue 3.5 + Vite 6</div>
+  <div class="ln">构建产物 web/dist 由后端同源托管 · 开发时 Vite :4173 代理 /api、/media → :8787</div>
+
+  <div class="card" style="left:24px;top:56px;width:430px;height:224px;--ac:var(--ac-front);">
+    <h3>首页 <small>#/ · App.vue</small></h3>
+    <div class="l">模块库 · 18 个素材（封面 / 播放 / 加入拼片器）</div>
+    <div class="l">成片 · 3 条配方时间线 + 最近渲染（recent）</div>
+    <div class="l">首页拼片器 · 与制作界面共用 store.js / localStorage</div>
+    <div class="l">幕后 · 生成管线说明</div>
+    <div class="l" style="color:#7f95a1;">hash 路由：<span class="k">#/maker</span> 切到制作界面；<span class="k">?s=</span> 深链滚动</div>
+  </div>
+
+  <div class="card" style="left:474px;top:56px;width:600px;height:224px;--ac:var(--ac-front);">
+    <h3>制作界面 <small>#/maker · MakerPage.vue</small></h3>
+    <div class="l">预览 · 时间线色块 · 镜头列表（逐镜裁剪 起点 / 终点 · 速度 · ↑↓ · 移除）</div>
+    <div class="l">素材库（搜索 / 分类）· AI 生成镜头 · 参数（标题 / 转场 / 淡入淡出 / CRF）</div>
+    <div class="l">配方 JSON（常显可编辑 · 实时校验 · 复制 / 下载 / 应用）· 我的预设</div>
+    <div class="l">AI 助手（DeepSeek）· 渲染进度 / 取消 / 任务历史 · 提交渲染</div>
+    <div class="l" style="color:#7f95a1;">所有改动实时写入 localStorage 并参与 recipeObj（提交给 /api/jobs）</div>
+  </div>
+
+  <div class="card" style="left:1094px;top:56px;width:318px;height:224px;--ac:var(--ac-front);font-size:12px;line-height:1.62;">
+    <h3>数据层 <small>api.js · store.js</small></h3>
+    <div class="l"><span class="k">api.js</span> 响应式 appData · loadData / refreshData；在线以 /api/data 为准，离线回落打包 data.json</div>
+    <div class="l"><span class="k">store.js</span> items（裁剪起点 / 终点、速度）· transitions · 标题 · 参数</div>
+    <div class="l"><span class="k">localStorage</span> pe-builder-v1（时间线）· pe-presets-v1（我的预设）</div>
+  </div>
+</div>
+
+<!-- ============================ 关键数字 ============================ -->
+<div class="layer kn" style="left:1540px;top:130px;width:396px;height:300px;">
+  <div class="knt">关键数字</div>
+  <div class="l">素材模块 <b>18</b> 个 <i>（17 基础 + 1 AI 生成）</i></div>
+  <div class="l">成片配方 <b>3</b> 条 <i>（final_3d / final_all / final_3d_5e）</i></div>
+  <div class="l">单镜时长 <b>2.2–6.0 s</b> · 一次拼 4–7 个镜头</div>
+  <div class="l">粒子规模 <b>2000 万 – 5 亿</b> / 镜头</div>
+  <div class="l">输出 <b>1920×1080 · 30 fps · H.264</b></div>
+  <div class="l">API <b>7</b> 条 /api/* 路径 + <b>4</b> 个兼容别名</div>
+  <div class="l">任务类型 <b>2</b> 种：assemble（串行）· ai（独占）</div>
+  <div class="l">AI 镜头 <b>≈ ¥2.6 / 条</b> · 助手 <b>≈ 1–2 s / 次</b></div>
+  <div class="l">前端状态 <b>2</b> 个 localStorage key</div>
+</div>
+
+<!-- ============================ 本地后端 ============================ -->
+<div class="layer" style="left:64px;top:470px;width:1436px;height:616px;border-left:2px solid var(--ac-be);">
+  <div class="lt">本地后端 · FastAPI server/app.py — 127.0.0.1:8787 · 单进程</div>
+  <div class="ln">统一任务表 JOBS（assemble | ai）+ ORDER 队列 · 结果落盘 out/，状态回流 /api/data</div>
+
+  <div class="card sm" style="left:24px;top:52px;width:320px;height:178px;--ac:var(--ac-be);">
+    <h3><span class="k">/api/data</span> <small>前端数据聚合</small></h3>
+    <div class="l">· 按 film/ · out/ 的 mtime 缓存</div>
+    <div class="l">· 失效时调 sync-data.mjs 重算</div>
+    <div class="l">· 返回 modules / recipes / transitions / stats</div>
+    <div class="l">· 附加 recent（最近成片）；缺封面自动补</div>
+  </div>
+
+  <div class="card sm" style="left:364px;top:52px;width:380px;height:178px;--ac:var(--ac-be);">
+    <h3><span class="k">/api/jobs</span> <small>统一任务接口</small></h3>
+    <div class="l">· POST assemble → 入 ORDER，_worker 串行拼片</div>
+    <div class="l">· POST ai → 独立线程（同时只跑一条）</div>
+    <div class="l">· GET 列表 / 状态 · DELETE 取消</div>
+    <div class="l">· 别名 /api/render · /api/ai/clip · /api/ai/jobs/{id}</div>
+  </div>
+
+  <div class="card sm" style="left:764px;top:52px;width:320px;height:178px;--ac:var(--ac-exec);">
+    <h3><span class="k">/api/assistant</span> <small>制作助手</small></h3>
+    <div class="l">· 素材库 + 当前时间线 → 提示词</div>
+    <div class="l">· DeepSeek JSON 输出（约 1–2 s）</div>
+    <div class="l">· 校验 / 夹取 recipe · 补准总时长</div>
+    <div class="l">· 返回 reply · recipe · ai_clip</div>
+    <div class="l">· 空回复 / JSON 模式失败 → 重试</div>
+  </div>
+
+  <div class="card sm" style="left:1104px;top:52px;width:308px;height:178px;--ac:var(--ac-be);">
+    <h3><span class="k">/media/*</span> <small>+ 静态前端</small></h3>
+    <div class="l">· /media/{path} → out/ 视频 / 图片</div>
+    <div class="l">· 支持 Range 206（可拖动 / 断点）</div>
+    <div class="l">· / → web/dist 静态前端</div>
+    <div class="l">· /api/health · /api/meta · /api/modules</div>
+  </div>
+
+  <div class="cap">执行单元（后端进程内线程 / 子进程）</div>
+
+  <div class="card" style="left:24px;top:266px;width:470px;height:278px;--ac:var(--ac-exec);">
+    <h3>拼片 worker <small>prep/assemble_film.py → ffmpeg</small></h3>
+    <div class="l">· 每镜：trim 起点 / 终点 + setpts 变速（0.25–4×）</div>
+    <div class="l">· scale / pad 1920×1080 · fps 30 · format yuv420p</div>
+    <div class="l">· 相邻镜头 xfade（11 种）· 片头淡入 / 片尾淡出</div>
+    <div class="l">· libx264（CRF 12–26）→ out/cut_&lt;id&gt;.mp4</div>
+    <div class="l">· 写 cut_&lt;id&gt;_timeline.json 与 server/jobs/&lt;id&gt;.json</div>
+    <div class="l">· 串行执行；stdout 阶段 → job.stage；可 DELETE 取消</div>
+    <div class="f">有效时长 =（终点 − 起点）/ 速度<br>总时长 = Σ 有效时长 −（镜头数 − 1）× 转场</div>
+  </div>
+
+  <div class="card" style="left:514px;top:266px;width:450px;height:278px;--ac:var(--ac-ai);">
+    <h3>AI 镜头线程 <small>DoubaoImage + JimengVideo</small></h3>
+    <div class="l">· Seedream 文生图 → out/ai_&lt;id&gt;_first.png</div>
+    <div class="l">· Seedance 图生视频 4 s · 720p → out/ai_&lt;id&gt;.mp4</div>
+    <div class="l">· 注册 film/modules.json：ai_&lt;id&gt;（kind = AI 生成）</div>
+    <div class="l">· job.module → 前端 refreshData() → 素材库 / 时间线</div>
+    <div class="l">· 一次只跑一条 · 约 1 分钟 · 约 ¥2.6 / 条</div>
+    <div class="l">· 提示词 = 用户画面 + 默认运动（缓缓推进…）</div>
+    <div class="l">· 失败 / 取消写回 job.status / error</div>
+  </div>
+
+  <div class="card" style="left:984px;top:266px;width:428px;height:278px;--ac:var(--ac-exec);">
+    <h3>制作助手调用 <small>同步 HTTP · DeepSeek</small></h3>
+    <div class="l">· 提示词 = 素材库全量 + 配方 schema + 转场白名单 + 当前时间线</div>
+    <div class="l">· DeepSeek 返回 JSON：{ reply, recipe?, ai_clip? }</div>
+    <div class="l">· _assistant_clean_recipe：校验模块 · 夹取参数 · 补准总时长</div>
+    <div class="l">· recipe → 前端自动应用；ai_clip → 只显示按钮，点击才生成</div>
+    <div class="l">· 空回复 / JSON 模式不可用 → 自动重试普通模式</div>
+    <div class="l">· 用户只是提问 / 问有没有某素材 → 不给 recipe，不动时间线</div>
+  </div>
+</div>
+
+<!-- ============================ 外部服务 ============================ -->
+<div class="layer" style="left:1540px;top:470px;width:396px;height:616px;border-left:2px solid var(--ac-ext);">
+  <div class="lt">外部服务 · 密钥只在后端</div>
+
+  <div class="card sm mono" style="left:24px;top:56px;width:348px;height:160px;--ac:var(--ac-ext);background:var(--card2);font-size:11px;line-height:1.72;">
+    <h3 style="font-family:var(--sans);">密钥与模型 <small>manju/.env</small></h3>
+    <div class="l k">LLM_API_KEY · LLM_MODEL=deepseek-chat</div>
+    <div class="l k">LLM_BASE_URL=api.deepseek.com/v1</div>
+    <div class="l k">ARK_API_KEY</div>
+    <div class="l k">DOUBAO_IMAGE_MODEL=doubao-seedream-5-5-261028</div>
+    <div class="l k">JIMENG_MODEL=doubao-seedance-2-5-flash-261115</div>
+    <div class="l k">JIMENG_DURATION=4 · JIMENG_RESOLUTION=720p</div>
+  </div>
+
+  <div class="card sm" style="left:24px;top:234px;width:348px;height:160px;--ac:var(--ac-ai);">
+    <h3>火山方舟 · 即梦 <small>Seedream + Seedance</small></h3>
+    <div class="l">· Seedream 文生图首帧（landscape，约 ¥0.20）</div>
+    <div class="l">· Seedance 图生视频 4 s · 720p（约 ¥2.40）</div>
+    <div class="l">· 合计约 ¥2.6 / 条 · 约 1 分钟出片</div>
+    <div class="l">· 输出由后端落盘并注册成素材</div>
+  </div>
+
+  <div class="card sm" style="left:24px;top:410px;width:348px;height:180px;--ac:var(--ac-ext);">
+    <h3>DeepSeek <small>deepseek-chat → deepseek-flash</small></h3>
+    <div class="l">· 制作助手：系统提示词 + 当前时间线 → JSON</div>
+    <div class="l">· 返回 reply · recipe · ai_clip</div>
+    <div class="l">· 约 1–2 s / 次；JSON 模式，失败回退 / 重试</div>
+    <div class="l">· API Key 只在后端读取，前端不接触</div>
+    <div class="l">· 它只给方案；能否生效由后端校验 + 前端应用决定</div>
+  </div>
+</div>
+
+<!-- ============================ 数据与产物 ============================ -->
+<div class="layer" style="left:64px;top:1140px;width:1436px;height:400px;border-left:2px solid var(--ac-data);">
+  <div class="lt">数据与产物 · 单一事实来源</div>
+  <div class="ln">所有路径都在 D:\deepseek文件区\粒子涌现\ 下 · 前端不直接读盘，只经 /api/data 与 /media</div>
+
+  <div class="card sm" style="left:24px;top:44px;width:684px;height:126px;--ac:var(--ac-data);">
+    <h3>out/ · 产物 <small>视频 + 时间线 + 首帧</small></h3>
+    <div class="l">· 模块视频 &lt;name&gt;.mp4 · 成片 final*.mp4 / cut_&lt;id&gt;.mp4</div>
+    <div class="l">· cut_&lt;id&gt;_timeline.json（每镜起点 / 时长 / 转场）· cut_*_preview.gif</div>
+    <div class="l">· AI 镜头 ai_&lt;id&gt;.mp4 与首帧 ai_&lt;id&gt;_first.png</div>
+  </div>
+
+  <div class="card sm" style="left:728px;top:44px;width:684px;height:126px;--ac:var(--ac-be);">
+    <h3>film/ · 注册表 <small>素材 = 文件 + 元数据</small></h3>
+    <div class="l">· modules.json：18 个模块（id → title / file / kind / at）</div>
+    <div class="l">· recipes.json：3 条成片配方（模块顺序 / 转场 / 时长）</div>
+    <div class="l">· AI 镜头与离线新镜头都注册到这里才进素材库</div>
+  </div>
+
+  <div class="card sm" style="left:24px;top:184px;width:1388px;height:116px;--ac:var(--ac-data);">
+    <h3>web/scripts/sync-data.mjs <small>被 /api/data 调用（mtime 缓存）</small></h3>
+    <div class="l">· 读 film/ + out/ + *_timeline.json → web/src/data.json（modules / recipes / stats / transitions）</div>
+    <div class="l">· --posters：ffmpeg 抽封面 → web/public/posters/*.jpg，再拷进 web/dist/posters（新素材自动补）</div>
+    <div class="l">· 前端在线以 /api/data 为准；后端离线时回落构建时打包进前端的 data.json 种子</div>
+  </div>
+
+  <div class="card sm" style="left:24px;top:306px;width:1388px;height:84px;--ac:var(--ac-be);">
+    <h3>任务记录 <small>内存 JOBS + server/jobs/&lt;id&gt;.json</small></h3>
+    <div class="l">· 每任务：type / status / stage / elapsed / log / url / size_mb；取消、完成都更新</div>
+    <div class="l">· 完成后：/api/data 的 recent = 已完成的拼片任务 + 磁盘遗留 cut_*.mp4（最近 8 条）</div>
+  </div>
+</div>
+
+<!-- ============================ 离线粒子管线 ============================ -->
+<div class="layer" style="left:1540px;top:1140px;width:396px;height:400px;border-left:2px solid var(--ac-data);">
+  <div class="lt">离线粒子管线（命令行）</div>
+
+  <div class="card sm mono" style="left:24px;top:40px;width:348px;height:60px;--ac:var(--ac-data);padding:8px 12px;">
+    <h3>prep/gen_*.py</h3>
+    <div class="l" style="font-family:var(--sans);font-size:11.5px;">numpy / PIL 造点云（文字、人物、星海…）</div>
+  </div>
+
+  <div class="card sm mono" style="left:24px;top:110px;width:348px;height:78px;--ac:var(--ac-data);padding:8px 12px;">
+    <h3>shots/&lt;shot&gt;/*.bin + manifest.json</h3>
+    <div class="l" style="font-family:var(--sans);font-size:11.5px;line-height:1.6;">PTC1 点云（位置 / 颜色 / 大小，最多 5 亿粒）+ 相机 / 帧数 / 动画参数</div>
+  </div>
+
+  <div class="card sm mono" style="left:24px;top:198px;width:348px;height:102px;--ac:var(--ac-data);padding:8px 12px;">
+    <h3>orchestrator/particles.exe</h3>
+    <div class="l" style="font-family:var(--sans);font-size:11.5px;line-height:1.6;">render --shot &lt;name&gt; → render/particle_render.exe（多线程逐帧 1920×1080 PPM）→ ffmpeg 编码；已有帧跳过 = 断点续渲</div>
+  </div>
+
+  <div class="card sm mono" style="left:24px;top:310px;width:348px;height:60px;--ac:var(--ac-be);padding:8px 12px;">
+    <h3>→ film/modules.json → 素材库</h3>
+    <div class="l" style="font-family:var(--sans);font-size:11.5px;">sync-data.mjs 重算 data.json；/api/data 下一拍带上</div>
+  </div>
+
+  <div style="position:absolute;left:24px;top:378px;font-size:11px;color:var(--dim);">命令行离线执行；产物落盘后由 /api/data 回流前端</div>
+</div>
+
+<div class="ft">读图：纵向 = 调用 / 数据流；左侧 = 本地进程与文件，右侧 = 外部服务与离线管线。依据 2026-12-26 代码：server/app.py · web/src · prep/assemble_film.py · orchestrator/main.go</div>
+
+<!-- ============================ 连线 ============================ -->
+<svg class="wires" viewBox="0 0 2000 1600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7f95a1"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#6f8591" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah)">
+    <!-- 前端 ↔ 后端 -->
+    <path d="M700 431 L700 468" marker-start="url(#ah)"/>
+    <!-- 后端内部：接口 → 执行单元 -->
+    <path d="M470 700 L470 735"/>
+    <path d="M650 700 L650 735"/>
+    <path d="M1100 700 L1100 735"/>
+    <!-- AI 镜头 → 火山方舟 -->
+    <path d="M960 736 L960 712 L1520 712 L1520 790 L1563 790"/>
+    <!-- 助手 → DeepSeek -->
+    <path d="M1476 960 L1563 960"/>
+    <!-- 执行单元 → 数据/产物 -->
+    <path d="M430 1014 L430 1183"/>
+    <path d="M640 1014 L640 1183"/>
+    <path d="M900 1014 L900 1183"/>
+    <!-- 事实来源 → sync -->
+    <path d="M300 1310 L300 1323"/>
+    <path d="M1000 1310 L1000 1323"/>
+    <!-- 离线管线 -->
+    <path d="M1738 1240 L1738 1249"/>
+    <path d="M1738 1328 L1738 1337"/>
+    <path d="M1738 1440 L1738 1449"/>
+  </g>
+
+  <g font-size="12.5">
+    <text x="714" y="457" class="strong">HTTP：/api/* · /media/*</text>
+    <text x="714" y="474" font-size="11" fill="#6f8591">（Vite 代理 → :8787；生产同源）</text>
+  </g>
+  <g font-size="10.5" fill="#6f8591">
+    <text x="478" y="727">assemble</text>
+    <text x="658" y="727">ai</text>
+    <text x="1108" y="727">同步调用</text>
+    <text x="1240" y="728">HTTPS · 文生图 → 图生视频</text>
+    <text x="1484" y="953">HTTPS</text>
+  </g>
+  <g font-size="11">
+    <text x="418" y="1106" text-anchor="end" class="mono">cut_*.mp4 + timeline.json</text>
+    <text x="628" y="1106" text-anchor="end" class="mono">ai_*.mp4 + first.png</text>
+    <text x="912" y="1106" class="mono">注册 ai_&lt;id&gt; 模块</text>
+  </g>
+</svg>
+
+</body>
+</html>
