@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-26 16:17:09",
+ "generatedAt": "2026-12-26 16:25:19",
  "stats": {
-  "modules": 24,
+  "modules": 22,
   "recipes": 3,
   "maxParticles": 500000000,
-  "totalParticlesAcross": 1294613949,
+  "totalParticlesAcross": 1194613949,
   "resolution": "1920 × 1080",
   "fps": 30
  },
@@ -131,47 +131,6 @@
     "1600万"
    ],
    "poster": "posters/whale_particle.jpg"
-  },
-  {
-   "id": "whale_maid_hiphop_blue",
-   "title": "鲸鱼娘 · 1 亿粒子街舞（蓝调）",
-   "file": "whale/whale_maid_100m_hiphop_blue.mp4",
-   "kind": "3D",
-   "kindLabel": "3D 粒子",
-   "color": "#7ee7ef",
-   "at": 2,
-   "dur": 4.5,
-   "desc": "鲸鱼娘 3D 街舞：Hunyuan3D 鲸鱼娘 → 自研 71 骨（65 Mixamo 同构含 10 指×4 节 + 5 节鲸尾）→ Mixamo Hip Hop Dancing 逐帧重定向 → 语义权重 LBS 蒙皮 → 1 亿粒子渲染（蓝调）。",
-   "particles": 100000000,
-   "tags": [
-    "鲸鱼娘",
-    "3D",
-    "街舞",
-    "Mixamo",
-    "1 亿",
-    "蒙皮"
-   ],
-   "poster": "posters/whale_maid_hiphop_blue.jpg"
-  },
-  {
-   "id": "whale_maid_3d_pixel7x",
-   "title": "鲸鱼娘 · 3D 像素粒子街舞 7×",
-   "file": "whale/whale_maid_3d_hiphop_pixel7x_v2.mp4",
-   "kind": "3D",
-   "kindLabel": "3D 粒子",
-   "color": "#7ee7ef",
-   "at": 2,
-   "dur": 4.5,
-   "desc": "鲸鱼娘 3D 街舞 · 像素粒子 7× 版（v2）：每粒按 7× 像素格着色，保留角色轮廓；71 骨重定向 + LBS 蒙皮。",
-   "particles": null,
-   "tags": [
-    "鲸鱼娘",
-    "3D",
-    "街舞",
-    "像素粒子",
-    "7×"
-   ],
-   "poster": "posters/whale_maid_3d_pixel7x.jpg"
   },
   {
    "id": "whale_maid_highprojtex_pixel7x",

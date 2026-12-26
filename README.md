@@ -1478,18 +1478,17 @@ python -m dragon rig
 
 ---
 
-## 鲸鱼娘 3D 舞蹈入库（素材库注册）（2026-12-26 深夜 #5）✅
+---
 
-用户问「3d 舞蹈那个在粒子涌现里吗」→ 之前只躺在 `out/whale/`、`work/whale/`，没注册；现在把 4 条挑出来注册进素材库（`film/modules.json` + `web/scripts/sync-data.mjs` 的 EXTRA）：
+## 鲸鱼娘 3D 舞蹈入库（素材库注册，只留 2 条）（2026-12-26 深夜 #5）✅
+
+用户问「3d 舞蹈那个在粒子涌现里吗」→ 之前只躺在 `out/whale/`、`work/whale/`，没注册；注册后用户说「这两个就不用放上去了」（指 1 亿粒子蓝调 + 3D 像素 7×），已移除，素材库只保留下面 2 条：
 
 | 素材 id | 标题 | 类型 | 文件（相对 out/） | 规格 |
 |---|---|---|---|---|
-| `whale_maid_hiphop_blue` | 鲸鱼娘 · 1 亿粒子街舞（蓝调） | 3D 粒子 | `whale/whale_maid_100m_hiphop_blue.mp4` | 1920×1080 · 30fps · 4.5s |
-| `whale_maid_3d_pixel7x` | 鲸鱼娘 · 3D 像素粒子街舞 7× | 3D 粒子 | `whale/whale_maid_3d_hiphop_pixel7x_v2.mp4` | 1920×1080 · 30fps · 4.5s |
 | `whale_maid_highprojtex_pixel7x` | 鲸鱼娘 · 投影贴图 7× 粒子街舞 | 3D 粒子 | `whale/whale_maid_3d_hiphop_highprojtex_pixel7x_fix.mp4` | 1920×1080 · 30fps · 4.5s |
 | `whale_maid_jimeng_char7x` | 鲸鱼娘 · 即梦 7× 粒子街舞（合拢片头） | 2D 粒子 | `whale/jimeng/whale_maid_jimeng_01_char7x_gather_v3.mp4` | 960×960 · 24fps · 5.54s |
 
-- 嵌套路径（`whale/...`）在 sync-data 抽封面、`assemble_film.py`（scale+pad→1080p）、`/media/{rel:path}` 都验证可用
-- 已跑通一次真实拼片：`whale_maid_jimeng_char7x`（960×960）+ `whale_maid_hiphop_blue` → fade 0.4 → 1920×1080 成片 5.93MB / 3.2s（任务记录与临时成片已清理）
-- 素材库：24 个素材（3D 13 / 2D 7 / 片头片尾 2 / AI 2），首页「素材库」与制作界面左栏都能看到，搜索「鲸鱼娘」4 条；封面已生成（`web/public/posters/whale_maid_*.jpg`）
+- 移除：`whale_maid_hiphop_blue`（1 亿粒子街舞蓝调）、`whale_maid_3d_pixel7x`（3D 像素粒子街舞 7×）—— modules.json 条目、EXTRA 描述、封面（public+dist）、data.json 全部清掉；文件本身仍在 `out/whale/`
+- 嵌套路径（`whale/...`）在 sync-data 抽封面、`assemble_film.py`（scale+pad→1080p）、`/media/{rel:path}` 都可用；已跑通一次真实拼片（即梦 960×960 片段 + fade → 1920×1080 成片，记录/临时成片已清理）
 - 截图：`web/screenshots/calm_24_maker_whale_dance_library.png`
