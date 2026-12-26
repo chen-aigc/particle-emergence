@@ -1396,3 +1396,24 @@ python -m dragon rig
 - **注册**：`film/modules.json` 加 `whale_particle`（「鲸鱼 · 星海粒子版（AI 首帧）」，kind 2D 粒子，at 2.0）；`web/scripts/sync-data.mjs` 的 EXTRA 补 desc / particles / tags → `node web/scripts/sync-data.mjs --posters` → 封面 `web/public/posters/whale_particle.jpg`（76 KB）→ 后端 `/api/data` 自动带到前端（素材库 20 个：3D 10 / 2D 6 / 片头片尾 2 / AI 2）
 - **产物**：`out/whale_particle.mp4` · `out/whale_particle_frame.png`（2.4s 静帧）· `web/screenshots/calm_19_whale_particle_montage.png`（4 个时间点）· `web/screenshots/calm_20_maker_whale_particle.png`（制作界面预览）
 - 前端：「鲸鱼 · 星海粒子版（AI 首帧）」已出现在素材库（2D 粒子），点标题预览、＋ 加入时间线；AI 助手也能看到它（素材库列表实时读取）
+
+---
+
+## 鲸鱼粒子镜头 · 调色修正（2026-12-26 深夜 #2）✅
+
+用户反馈「太亮了，颜色直接参考原视频就是」→ 重新按原视频颜色做了一版：
+
+- **问题定位**（`work/whale_particle_test/tune_grid.png`）：上一版为了「亮闪」加了 0.4% 闪点 + 0.8% 光晕，并且闪点颜色 `rgb×1.12+0.22`、光晕 `rgb×1.3+0.10`（都往白里提）、饱和度 ×1.22、曝光 0.16 / bloom 0.05 / ambient 0.002,0.004,0.010 → 成片平均亮度 0.191（原视频 t=2.0s 帧 0.170），p99 0.982、>0.95 的像素 2.06%（原片 0.05%）→ 鲸鱼被高光打白、背景发灰
+- **修正**（`prep/gen_whale_particles.py` 默认值 + manifest）：
+  - 颜色**直接取原图像素**：饱和度 1.0（不提饱和）、闪点 `rgb×1.05`（不加白）、光晕 `rgb×0.025~0.065`（不加白、只留很淡的柔光）
+  - 配比降到：亮闪点 0.15%（24k）、柔光晕 0.5%（80k）、星尘 0.4%（64k）、bokeh 140；主体 15.83M
+  - 渲染：**exposure 0.32 · bloom 0.03 · bloom-thresh 0.9 · ambient 0.0008,0.0016,0.003**
+- **校准结果**（同一帧 t≈2.4s，和原视频 t=2.0s 帧比）：
+  | | 平均 RGB | 平均亮度 | p50 | p90 | p99 | >0.95 像素 |
+  |---|---|---|---|---|---|---|
+  | 原视频 t=2.0s 帧 | 0.148, 0.171, 0.225 | **0.170** | 0.118 | 0.341 | 0.783 | 0.05% |
+  | 新粒子成片 | 0.126, 0.159, 0.218 | **0.157** | 0.093 | 0.349 | 0.935 | 0.83% |
+  | 旧粒子成片（太亮） | 0.165, 0.192, 0.248 | 0.191 | 0.110 | 0.453 | 0.982 | 2.06% |
+  → 平均亮度/中位亮度都比原片略低、不偏亮；p99 仍偏高一点是粒子点本身的闪烁高光（点状闪光，不是整片发白）
+- **重渲**：`orchestrator\particles.exe render --shot whale_particle --force --workers 4 --threads 4` → 120 帧、约 64s；`out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · **23.1 MB**，粒子更细更暗后体积变大）；旧成片被系统「媒体播放器」占用，关掉播放器后已替换；封面重新生成
+- **文件**：`out/whale_particle_frame.png`（2.4s 静帧）· `web/screenshots/calm_19_whale_particle_montage.png`（四时间点）· `tune_grid.png`（对照：原视频 + 4 档曝光）

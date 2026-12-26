@@ -52,10 +52,10 @@ def main(argv=None):
     ap.add_argument("--exposure", type=float, default=0.25, help="写进颜色的曝光基准；渲染时 --exposure 用同一个值")
     ap.add_argument("--seed", type=int, default=20261226)
     ap.add_argument("--tag", default="whale_particle")
-    ap.add_argument("--saturation", type=float, default=1.18)
-    ap.add_argument("--sparkle", type=float, default=0.024, help="亮闪点占比（每簇 5 粒）")
-    ap.add_argument("--glow", type=float, default=0.014)
-    ap.add_argument("--dust", type=float, default=0.006)
+    ap.add_argument("--saturation", type=float, default=1.0, help="1.0 = 完全按原图颜色，不额外提饱和")
+    ap.add_argument("--sparkle", type=float, default=0.0015, help="亮闪点占比（每簇 5 粒）——多了会把鲸鱼打白")
+    ap.add_argument("--glow", type=float, default=0.005, help="柔光晕占比（颜色取原图像素色，不加白）")
+    ap.add_argument("--dust", type=float, default=0.004)
     args = ap.parse_args(argv)
     rng = np.random.default_rng(args.seed)
     N = args.particles
@@ -136,9 +136,10 @@ def main(argv=None):
     x2, y2 = to_world(sx2, sy2)
     z2 = (0.5 - l2) * 0.16
     p2 = np.repeat(np.stack([x2, y2, z2], axis=1).astype(np.float32), per, axis=0)
-    cc = np.clip(rgb2 * 1.12 + 0.22, 0, 1) * 255.0
+    # 颜色直接取原图像素色（只略微提亮，绝不加白/加暖 → 不会把鲸鱼打白）
+    cc = np.clip(rgb2 * 1.05, 0, 1) * 255.0
     cc = np.repeat(cc, per, axis=0)
-    sz2 = np.repeat(rng.uniform(1.6, 3.2, ns).astype(np.float32), per)
+    sz2 = np.repeat(rng.uniform(1.4, 2.8, ns).astype(np.float32), per)
     put(p2, cc, sz2)
     print("    闪点 %.1fs" % (time.time() - t1))
 
@@ -156,9 +157,10 @@ def main(argv=None):
     rgb3 = a[iy3, ix3]
     x3, y3 = to_world(sx3, sy3)
     p3 = np.stack([x3, y3, np.full(n_glow, -0.02, dtype=np.float32)], axis=1)
-    gb = rng.uniform(0.05, 0.13, n_glow).astype(np.float32)
-    gc = np.clip(rgb3 * 1.3 + 0.10, 0, 1) * gb[:, None] * 255.0
-    put(p3, gc, rng.uniform(2.4, 6.0, n_glow).astype(np.float32))
+    gb = rng.uniform(0.025, 0.065, n_glow).astype(np.float32)
+    # 光晕颜色也取原图色相（不加白），亮度低 → 只是一层很淡的柔光
+    gc = np.clip(rgb3, 0, 1) * gb[:, None] * 255.0
+    put(p3, gc, rng.uniform(2.2, 5.2, n_glow).astype(np.float32))
     print("    光晕 %.1fs" % (time.time() - t1))
 
     # ---------- ④ 星尘：冷蓝为主 + 少量暖金（呼应金色粒子带） ----------
@@ -166,7 +168,7 @@ def main(argv=None):
     xd = rng.uniform(-1.55, 1.55, n_dust).astype(np.float32)
     yd = rng.uniform(-0.9, 0.9, n_dust).astype(np.float32)
     zd = rng.uniform(-0.9, -0.15, n_dust).astype(np.float32)
-    bd = rng.uniform(0.03, 0.10, n_dust).astype(np.float32)
+    bd = rng.uniform(0.02, 0.06, n_dust).astype(np.float32)
     warm = rng.random(n_dust) < 0.30
     cd = np.stack([bd * np.where(warm, 1.0, 0.70), bd * np.where(warm, 0.80, 0.82),
                    bd * np.where(warm, 0.45, 1.0)], axis=1) * 255.0
@@ -177,7 +179,7 @@ def main(argv=None):
     xb = rng.uniform(-1.3, 1.3, n_bokeh).astype(np.float32)
     yb = rng.uniform(-0.8, 0.8, n_bokeh).astype(np.float32)
     zb = rng.uniform(-0.6, -0.2, n_bokeh).astype(np.float32)
-    bb = rng.uniform(0.03, 0.08, n_bokeh).astype(np.float32)
+    bb = rng.uniform(0.02, 0.05, n_bokeh).astype(np.float32)
     warmb = rng.random(n_bokeh) < 0.35
     cb = np.stack([bb * np.where(warmb, 1.0, 0.55), bb * np.where(warmb, 0.78, 0.72),
                    bb * np.where(warmb, 0.42, 1.0)], axis=1) * 255.0
