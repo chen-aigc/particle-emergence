@@ -34,6 +34,12 @@
       "kind": "2D 粒子",
       "at": 2.0
     },
+    "whale_particle": {
+      "title": "鲸鱼 · 星海粒子版（AI 首帧）",
+      "file": "whale_particle.mp4",
+      "kind": "2D 粒子",
+      "at": 2.0
+    },
     "scenery": {
       "title": "风景 · 雪夜归人",
       "file": "scenery.mp4",

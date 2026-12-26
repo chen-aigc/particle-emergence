@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-26 10:10:07",
+ "generatedAt": "2026-12-26 14:39:51",
  "stats": {
-  "modules": 19,
+  "modules": 20,
   "recipes": 3,
   "maxParticles": 500000000,
-  "totalParticlesAcross": 1178613949,
+  "totalParticlesAcross": 1194613949,
   "resolution": "1920 × 1080",
   "fps": 30
  },
@@ -108,6 +108,28 @@
     "正片"
    ],
    "poster": "posters/text.jpg"
+  },
+  {
+   "id": "whale_particle",
+   "title": "鲸鱼 · 星海粒子版（AI 首帧）",
+   "file": "whale_particle.mp4",
+   "kind": "2D",
+   "kindLabel": "2D 粒子",
+   "color": "#ffb26b",
+   "at": 2,
+   "dur": 4,
+   "desc": "把 AI 生成的金色鲸鱼首帧整幅粒子化：16,000,000 粒（主体 14.34M + 亮闪点 64k + 柔光晕 128k + 冷/暖星尘 96k + bokeh 140）；鲸鱼、金色粒子带、星云与星点全部由粒子组成（全画面按 0.22+lum^0.7 采样，亮部颜色反推）；0.5s 内从尘云聚成形（scatter 1.08 → gather 0.32、delay-rand 0.36），全程 twinkle 0.26，相机微转 yaw 0→2.6° / pitch 0→-0.7° / dist 3.7→3.55；30fps · 120 帧 · 4.0s · 16 线程渲染 72s；成片 14.6 MB。",
+   "particles": 16000000,
+   "tags": [
+    "鲸鱼",
+    "AI 首帧",
+    "粒子化",
+    "金色粒子带",
+    "星海",
+    "1600万",
+    "gather"
+   ],
+   "poster": "posters/whale_particle.jpg"
   },
   {
    "id": "scenery",

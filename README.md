@@ -1378,3 +1378,21 @@ python -m dragon rig
 - work\whale_new\render_new_whale.py：1080² hero + 72 帧 360° 转台（30fps 2.4s）+ 四视图；曝光 0.0015、后期调色 gain1.25/γ1.05/sat1.55/con1.25。
 - 产物在 out\whale_new\：new_whale_particles_hero.png / new_whale_turntable.mp4/.gif / new_whale_particles_views4.png / glb 预览 2 张。详见 work\whale_new\README.md。
 - 观感：蓝白全息幽灵感；贴图有噪点/脸部圆环伪影；无骨骼，不能直接街舞。
+
+---
+
+## AI 鲸鱼 → 粒子化镜头 whale_particle（2026-12-26 深夜）✅
+
+用户拿着 AI 生成的「发光的蓝色鲸鱼在星海中缓缓游」说「这个用粒子试试」→ 用 AI 视频首帧 `out/ai_ai1226165128ead_first.png` 做了一条整幅粒子化的镜头。
+
+- **生成器**：`prep/gen_whale_particles.py`（新）—— 整幅画面按 `0.22 + lum^0.7` 采样（暗部的星云 / 星点 / 金色粒子带都保留，不再靠后加尘埃）；颜色反推同款 `b = -ln(1 - rgb^2.2) / (cnt × exposure)`，exposure 0.25；提饱和 ×1.22；亮闪点 0.4%（每簇 5 粒）、柔光晕 0.8%、冷/暖星尘 0.6%、bokeh 140
+  - `python prep/gen_whale_particles.py --image out/ai_ai1226165128ead_first.png --particles 16000000 --out shots/whale_particle/whale_16m.bin --exposure 0.25 --sparkle 0.004 --glow 0.008 --saturation 1.22`
+  - 产出 `shots/whale_particle/whale_16m.bin`（289.9 MB / 1600 万粒：主体 14.34M + 闪点 64k + 光晕 128k + 星尘 96k + bokeh 140），生成 7.5s
+- **清单**：`shots/manifest.json` 新 shot `whale_particle`（120 帧 / 4.0s）：
+  `--dist 3.7 --fov 24 --yaw 0 --pitch 0 --yaw1 2.6 --pitch1 -0.7 --dist1 3.55 --anim 1 --scatter 1.08 --twinkle 0.26 --gather 0.32 --delay-y 0 --delay-rand 0.36 --exposure 0.16 --bloom 0.05 --bloom-thresh 0.9 --ambient 0.002,0.004,0.010`
+  - 过程：约 0.5s 尘云 → 约 1s 内汇聚成鲸鱼 → 相机微转（yaw 0→2.6° / pitch 0→-0.7° / dist 3.7→3.55）+ 全程闪烁
+- **渲染**：`orchestrator\particles.exe render --shot whale_particle --workers 4 --threads 4` → **120/120 帧，72.2s** → `out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · 14.6 MB）
+- **调色试错**（`work/whale_particle_test/`）：第一次 sparkle 2.4% + 光晕 1.4% 整只鲸鱼过曝发白 → 降到 sparkle 0.4% / glow 0.8% 后层次出来；曝光最后选 0.16（0.25 较亮、0.12 偏暗、0.16 最均衡）、bloom 0.05 / thresh 0.9
+- **注册**：`film/modules.json` 加 `whale_particle`（「鲸鱼 · 星海粒子版（AI 首帧）」，kind 2D 粒子，at 2.0）；`web/scripts/sync-data.mjs` 的 EXTRA 补 desc / particles / tags → `node web/scripts/sync-data.mjs --posters` → 封面 `web/public/posters/whale_particle.jpg`（76 KB）→ 后端 `/api/data` 自动带到前端（素材库 20 个：3D 10 / 2D 6 / 片头片尾 2 / AI 2）
+- **产物**：`out/whale_particle.mp4` · `out/whale_particle_frame.png`（2.4s 静帧）· `web/screenshots/calm_19_whale_particle_montage.png`（4 个时间点）· `web/screenshots/calm_20_maker_whale_particle.png`（制作界面预览）
+- 前端：「鲸鱼 · 星海粒子版（AI 首帧）」已出现在素材库（2D 粒子），点标题预览、＋ 加入时间线；AI 助手也能看到它（素材库列表实时读取）
