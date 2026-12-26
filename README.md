@@ -1417,3 +1417,37 @@ python -m dragon rig
   → 平均亮度/中位亮度都比原片略低、不偏亮；p99 仍偏高一点是粒子点本身的闪烁高光（点状闪光，不是整片发白）
 - **重渲**：`orchestrator\particles.exe render --shot whale_particle --force --workers 4 --threads 4` → 120 帧、约 64s；`out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · **23.1 MB**，粒子更细更暗后体积变大）；旧成片被系统「媒体播放器」占用，关掉播放器后已替换；封面重新生成
 - **文件**：`out/whale_particle_frame.png`（2.4s 静帧）· `web/screenshots/calm_19_whale_particle_montage.png`（四时间点）· `tune_grid.png`（对照：原视频 + 4 档曝光）
+
+---
+
+## 鲸鱼粒子镜头 · 原视频动作驱动（光流）（2026-12-26 深夜 #3）✅
+
+用户：「像原视频那样动」→ 不再用「尘云汇聚 + 相机微转」那套假动画，改成**用原视频的稠密光流逐帧推动粒子**，动作跟原片一致。
+
+### 做法（`prep/render_whale_flow.py`，新）
+1. 读原 AI 视频（1280×720 · 24fps · 97 帧 · 4.04s）→ 缩到 960×540；灰帧高斯模糊 σ=2.0 → Farneback 光流（pyr 0.5 / levels 4 / winsize 27 / iter 3 / poly 7 / σ 1.5）→ 光流再高斯平滑 σ=1.8
+2. **累积位移场** `D_k(p)`：`D_k = D_{k-1} + flow_k(p + D_{k-1})`（`scipy.ndimage.map_coordinates` 双线性），限制 95px（960 空间）防发散，再做 3 帧时间平滑 → 缓存 `work/whale_particle_test/flow_D_960_v2.npz`（95 帧累计位移，约 200MB）
+3. 基础粒子云 16M 由**视频第 0 帧（放大到 1920×1080）**整幅粒子化（`gen_whale_particles.py`，默认配色：颜色直接取原图、饱和度 1.0、闪点 0.15% / 光晕 0.5% / 星尘 0.4%）
+4. 输出第 i 帧（120 帧 / 4.0s / 30fps）：源时间 `ts = i·96/119` → `D = lerp(D_floor, D_ceil)` → **粒子位置 = 基础位置 + D（960 像素 → ×2 → 1080p 像素 → ×K=DIST/F 世界）**；
+   **颜色** = 基础色 × `(原视频对应帧在粒子新位置的颜色 + 10) / (第 0 帧原位置颜色 + 10)`（比例夹 0.45–2.2）→ 亮度反推口径不变，颜色跟着原片走
+5. 闪烁与渲染器 `twinkle` 同款（h01 相位 0.26）；相机固定（`--anim 0 --dist 3.6 --fov 24`，与生成器 DIST 对齐；动作全部来自原视频）
+6. 每帧写临时 PTC1（~304MB，渲染后删除）→ `particle_render.exe --anim 0 --exposure 0.36 --bloom 0.03 --bloom-thresh 0.9 --ambient 0.0008,0.0016,0.003 --threads 16` → `out/whale_particle/frames/f_%05d.ppm` → ffmpeg libx264 crf16 → `out/whale_particle.mp4`
+
+### 重渲方式
+```powershell
+# 检查帧（5 帧，约 20s；光流有缓存）
+.\.venv\Scripts\python.exe -X utf8 prep\render_whale_flow.py --only 0,30,60,90,119 --outdir work\whale_particle_test\flow_test
+# 全量 120 帧 + 编码（本次 536s 渲染 + 编码 7s，成片 8.1 MB）
+.\.venv\Scripts\python.exe -X utf8 prep\render_whale_flow.py
+```
+
+### 验证（`work/whale_particle_test/flow_check`）
+- **动作跟上了原视频**：粒子成片 t=2.4s 帧的亮度与原视频各时刻的相关性：t=0 → 0.635、t=1.0 → 0.680、t=2.0 → **0.774**、t=2.4 → 0.770、t=3.0 → 0.753、t=3.9 → 0.743 —— 最高点落在当前时刻附近（如果不动，最高会在 t=0）
+- 亮区重心：原视频 t=0.0 (0.458, 0.511) → t=2.4 (0.468, 0.519)；粒子 t=2.4 (0.465, 0.494)，跟着一起右移
+- 亮度：粒子 t=2.4 平均 0.146（原视频 t=2.4 为 0.174），仍然不偏亮；p99 0.928（粒子点状闪光，略高于原片 0.78）
+- 对照图：`web/screenshots/calm_22_whale_source_vs_particle.png`（上排原视频 / 下排粒子版，t=0.1 / 2.0 / 3.9）；四时间点：`calm_19_whale_particle_montage.png`
+
+### 已知 & 说明
+- 光流噪声会让鲸鱼周围出现一点「丝状拖影」（星云/星尘纹理被拉丝）；已用模糊灰帧 + 更大窗口 + 光流/时间平滑压过一轮，比第一版（`flow_test_grid.png`）干净；再进一步可以只对鲸鱼区域应用流场、背景用全局匀速漂移
+- 原「尘云汇聚 + 相机微转」版保留为 `shots/manifest.json` 的 `whale_particle_gather`（`gen_whale_particles.py` 仍在用；`out/whale_particle/frames` 已被 flow 版覆盖）
+- 成片：`out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · **8.1 MB**）；静帧 `out/whale_particle_frame.png`（2.4s）
