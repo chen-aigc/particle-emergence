@@ -1,8 +1,100 @@
 # 粒子涌现（Particle Emergence）
 
-> 本地跑的粒子化短片项目：视频/程序化图形 → 千万到 5000 万粒子 → 涌现 / 3D 控制 → 输出成片。
+> 本地跑的粒子化短片项目：视频/程序化图形 → 千万到 5 亿粒子 → 涌现 / 3D 控制 → 输出成片。
 > 方案见 `粒子涌现_方案_v0.4.md`；本文件记录**进度 + 怎么跑**。
 
+![首页](docs/screenshots/hero.jpg)
+
+## 这是什么
+
+粒子涌现 = 两件事：
+
+1. **离线粒子管线**：Python 造点云 → C++ 多线程渲染器（`render/particle_render.exe`）→ Go 编排（`orchestrator/particles.exe`，分帧 / 断点续渲）→ ffmpeg 编码 → 注册素材库。已产出 20+ 个镜头：5000 万光粒子树、1 亿 / 2 亿 / 5 亿星海大爆炸、3D 立体字、蝴蝶、NGC 1300、银河系、AI 鲸鱼光流驱动粒子化、3D 鲸鱼娘街舞（71 骨重定向 + 1 亿粒子 LBS）等。
+2. **网页制作界面**：Vue 3 单页（首页 / 制作界面 `#/maker`）+ FastAPI 本地后端（`127.0.0.1:8787`）。素材库、时间线裁剪、11 种转场、配方 JSON 实时编辑、预览、渲染队列与任务历史；内建 **AI 助手**（自然语言改时间线 / 直接出片）与 **AI 生成镜头**（Seedream 文生图 + Seedance 图生视频，支持访客自带 Key）。
+
+**关键数字**：22 个素材模块（3D 11 / 2D 7 / 片头片尾 2 / AI 2）+ 3 条成片配方 · 单镜 2000 万–5 亿粒子 · 输出 1920×1080 / 30 fps / H.264 · 后端单进程（拼片串行、AI 镜头独占）· AI 镜头约 ¥2.6 / 条、约 1 分钟 · 制作助手约 1–2 s / 次 · 前端 Vue 3.5 + Vite 6，后端 AI 调用 urllib 直连（无第三方 SDK）。
+
+## 演示
+
+| 制作界面 | 鲸鱼粒子（尘云 → 汇聚 → 成形） |
+|---|---|
+| ![制作界面](docs/screenshots/maker.jpg) | ![鲸鱼粒子四时间点](docs/screenshots/whale_montage.jpg) |
+
+演示短片（720p 轻量版，可直接下载看）：
+
+- [鲸鱼 · 星海粒子版（1600 万粒，原视频稠密光流逐帧驱动）](docs/demo/whale_particle_720p.mp4)
+- [鲸鱼娘 · 3D 投影贴图 7× 粒子街舞](docs/demo/whale_dance_projtex_7x_720p.mp4)
+- [鲸鱼娘 · 即梦 7× 粒子街舞（合拢片头）](docs/demo/whale_dance_jimeng_gather_720p.mp4)
+
+原 AI 视频 vs 粒子版对照：
+
+![原视频 vs 粒子版](docs/screenshots/whale_source_vs_particle.jpg)
+
+## 系统架构
+
+![系统架构](docs/architecture.png)
+
+> ① 浏览器 Vue 3 前端 → ② FastAPI 本地后端（`/api/data`、`/api/jobs`、`/api/assistant`、`/media`）→ 执行单元（拼片 worker → `prep/assemble_film.py` + ffmpeg；AI 镜头线程 → Seedream + Seedance；制作助手 → 对话 AI）→ ③ 外部服务（DeepSeek / 火山方舟；密钥在自己的 `.env` 或访客「AI 设置」）→ ④ 数据与产物（`out/`、`film/`、`sync-data.mjs`、任务记录）→ ⑤ 离线粒子管线。
+> 可编辑源：`docs/architecture.html`（2000×1600，PNG 为 2× 4000×3200）；公式说明见 `粒子涌现_公式说明.md`（网页版 `web/public/docs/formula.html`）。
+
+## 这个仓库里有什么 / 没有什么
+
+- **有**：全部源码（后端 `server/`、前端 `web/src/` 与构建产物 `web/dist/`、粒子生成与渲染脚本 `prep/`、C++ 渲染器 `render/` + 已编译 exe、Go 编排 `orchestrator/`）、素材注册表 `film/`、文档与截图（`docs/`）、方案文档、开发日志（本 README 下半部分）。
+- **没有**（本地产物，体积大或含密钥，被 `.gitignore` 忽略）：`.env`（密钥）、`.venv/`、`web/node_modules/`、`out/`（成片与素材视频、封面）、`shots/`（点云 `.bin`，最大 8.85 GB）、`work/`（实验中间件）、`server/jobs/*.json`。
+- 因此刚 clone 下来时素材库是空的（`film/modules.json` 指向的 mp4 在 `out/` 里）；界面与拼片器能启动，补上 `out/`（或重跑 `prep/gen_*.py` + `orchestrator/particles.exe render --shot <name>` 重新生成）后 `cd web; npm run sync` 即可看到完整 22 个素材。
+- README 里 `D:\deepseek文件区\粒子涌现\...` 是本机路径，按你的目录替换即可。
+
+---
+
+## 独立项目 · 快速开始（不依赖 manju / 漫剧，2026-12-26）
+
+> 从这一版起，`粒子涌现/` 是**完全独立的项目**：自己带 `.env`、自己的 `.venv`、自己的 AI 客户端
+> （`server/ai.py`，只用 Python 标准库直连 DeepSeek / 火山方舟），不再 import manju、不再读 manju 的 `.env` 或插件。
+> 旧的 `manju` 只在历史记录里作为素材来源被提到，运行时不需要它。
+
+**环境与依赖（一次性）**
+
+```powershell
+cd "D:\deepseek文件区\粒子涌现"
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**配置 AI（可选）**：复制 `.env.example` 为 `.env` 填 Key；不填也能跑界面和拼片，访客可在制作界面「AI 设置」里填自己的 Key。
+
+- 对话 AI（制作助手）：任意 OpenAI 兼容接口 —— `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`（默认 DeepSeek：`https://api.deepseek.com/v1` + `deepseek-chat`）
+- AI 镜头：火山方舟 —— `ARK_API_KEY` / `ARK_BASE_URL` / `ARK_IMAGE_MODEL` / `ARK_VIDEO_MODEL` / `ARK_VIDEO_DURATION` / `ARK_VIDEO_RESOLUTION`（Seedream 文生图 + Seedance 图生视频）
+- 实测用模型：`doubao-seedream-5-5-261028` + `doubao-seedance-2-5-flash-261115`（720p / 4s）
+
+**启动**（两种都行）
+
+```powershell
+.\start.ps1            # 或双击 start.bat → 打开 http://127.0.0.1:8787/
+# 等价于：
+.\.venv\Scripts\python.exe -X utf8 -m uvicorn server.app:app --host 127.0.0.1 --port 8787
+```
+
+前端改完重新构建：`cd web; npm install; npm run build`（Node 20+；构建产物 `web/dist` 由后端同源托管）。
+只想改数据 / 素材：`cd web; npm run sync`（读 `film/` + `out/` 生成 `web/src/data.json`）。
+
+**新增的独立化文件**
+
+| 文件 | 作用 |
+|---|---|
+| `server/settings.py` | 读项目根目录 `.env`（环境变量 > .env > 默认值） |
+| `server/ai.py` | 自带 AI 客户端：对话（OpenAI 兼容）/ Seedream 文生图 / Seedance 图生视频，全部 urllib 直连 |
+| `.env` / `.env.example` | 本项目的 AI Key / 模型配置（`.env` 已在 `.gitignore` 里） |
+| `requirements.txt` | 独立环境依赖（后端 fastapi/uvicorn；管线 numpy/Pillow/scipy/opencv；可选 torch） |
+| `.venv/` | 项目自己的 Python 环境（不共用 manju 的） |
+| `start.bat` / `start.ps1` | 一键启动后端 + 打开浏览器 |
+| `.gitignore` | 忽略 `.env`、`.venv`、`node_modules`、`out/` 等 |
+
+> 离线粒子渲染的可执行文件（`render/particle_render.exe`、`orchestrator/particles.exe`）与 `prep/*.py` 本来就在本项目内；
+> 只有少数「重新生成点云」的脚本需要额外可选依赖（torch / torchvision / `D:\tmp\MiDaS` 权重）。
+
+---
+
+## 开发日志（2026-12-19 起：进度 + 怎么跑）
 
 ---
 
@@ -71,7 +163,7 @@ python -m venv .venv
 
 > 结论：**5000 万粒子 / 1080p 离线渲染在本机可行**（CPU 16 线程就够快）；后面加运动/状态机后再看是否要 CUDA。
 
-![M0 成图](out/tree_M0.png)
+![M0 成图](docs/screenshots/tree_M0.jpg)
 
 （当前画面：10 层裙摆光丝 + 红/金装饰球 + 金珠螺旋灯串 + 四芒顶星 + 飘雪。还是静态，没有涌现动画。）
 
