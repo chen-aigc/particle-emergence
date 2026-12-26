@@ -71,7 +71,7 @@
 
   <div class="card" style="left:24px;top:56px;width:430px;height:224px;--ac:var(--ac-front);">
     <h3>首页 <small>#/ · App.vue</small></h3>
-    <div class="l">模块库 · 18 个素材（封面 / 播放 / 加入拼片器）</div>
+    <div class="l">模块库 · 素材（封面 / 播放 / 加入拼片器）· 当前 19 个</div>
     <div class="l">成片 · 3 条配方时间线 + 最近渲染（recent）</div>
     <div class="l">首页拼片器 · 与制作界面共用 store.js / localStorage</div>
     <div class="l">幕后 · 生成管线说明</div>
@@ -98,7 +98,7 @@
 <!-- ============================ 关键数字 ============================ -->
 <div class="layer kn" style="left:1540px;top:130px;width:396px;height:300px;--tint:#f7f9fb;--tint-b:#e0e6ec;">
   <div class="knt">关键数字</div>
-  <div class="l">素材模块 <b>18</b> 个 <i>（17 基础 + 1 AI 生成）</i></div>
+  <div class="l">素材模块 17 个基础 + AI 生成 <i>（当前共 19 个）</i></div>
   <div class="l">成片配方 <b>3</b> 条 <i>（final_3d / final_all / final_3d_5e）</i></div>
   <div class="l">单镜时长 <b>2.2–6.0 s</b> · 一次拼 4–7 个镜头</div>
   <div class="l">粒子规模 <b>2000 万 – 5 亿</b> / 镜头</div>
@@ -174,7 +174,7 @@
 
   <div class="card" style="left:984px;top:266px;width:428px;height:278px;--ac:var(--ac-exec);">
     <h3>制作助手调用 <small>同步 HTTP · OpenAI 兼容</small></h3>
-    <div class="l">· 提示词 = 素材库全量 + 配方 schema + 转场白名单 + 当前时间线</div>
+    <div class="l">· 提示词 = 素材库全量（19 个）+ 配方 schema + 转场白名单 + 当前时间线</div>
     <div class="l">· 对话 AI（默认 DeepSeek，.env）返回 JSON：{ reply, recipe?, ai_clip? }</div>
     <div class="l">· _assistant_clean_recipe：校验模块 · 夹取参数 · 补准总时长</div>
     <div class="l">· recipe → 前端自动应用；ai_clip → 只显示按钮，点击才生成</div>
@@ -230,7 +230,7 @@
 
   <div class="card sm" style="left:728px;top:44px;width:684px;height:126px;--ac:var(--ac-be);">
     <h3>film/ · 注册表 <small>素材 = 文件 + 元数据</small></h3>
-    <div class="l">· modules.json：18 个模块（id → title / file / kind / at）</div>
+    <div class="l">· modules.json：19 个模块（17 基础 + 2 AI；id → title / file / kind / at）</div>
     <div class="l">· recipes.json：3 条成片配方（模块顺序 / 转场 / 时长）</div>
     <div class="l">· AI 镜头与离线新镜头都注册到这里才进素材库</div>
   </div>
