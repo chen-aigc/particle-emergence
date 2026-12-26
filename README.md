@@ -1451,3 +1451,27 @@ python -m dragon rig
 - 光流噪声会让鲸鱼周围出现一点「丝状拖影」（星云/星尘纹理被拉丝）；已用模糊灰帧 + 更大窗口 + 光流/时间平滑压过一轮，比第一版（`flow_test_grid.png`）干净；再进一步可以只对鲸鱼区域应用流场、背景用全局匀速漂移
 - 原「尘云汇聚 + 相机微转」版保留为 `shots/manifest.json` 的 `whale_particle_gather`（`gen_whale_particles.py` 仍在用；`out/whale_particle/frames` 已被 flow 版覆盖）
 - 成片：`out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · **8.1 MB**）；静帧 `out/whale_particle_frame.png`（2.4s）
+
+---
+
+## 鲸鱼粒子镜头 · 光流 v2：鲸鱼区光流 + 背景仿射（更干净）（2026-12-26 深夜 #4）✅
+
+「试试吧」→ 按上一轮说的方案试了：**只让鲸鱼（+ 金色粒子带）用稠密光流，背景改用整体仿射**，减少丝状拖影。
+
+### 做法（改 `prep/render_whale_flow.py`，缓存 → `flow_D_960_v5.npz`）
+1. **鲸鱼软权重**（用视频第 0 帧）：亮蓝/金阈值 `blue=(B>.42 & B>R*1.12 & lum>.22) | bright(lum>.34) | gold=(R>.42 & R>B*1.15 & G>.30)` → 连通域面积 ≥300 去掉星点 → 闭运算 15px、膨胀 19px → 高斯羽化 σ=9 → **13.4% 画面**（w>0.5 占 12.8%；粒子侧 w>0.5 占 21.5%）
+2. **鲸鱼区**：Farneback 稠密光流（960×540，灰帧模糊 σ2，winsize 27，光流高斯平滑 σ2.6）→ 累积位移场 D_k（限 95px、3 帧时间平滑）
+3. **背景**：每帧在 w<0.05 的约 7.2 万个采样点上**稳健最小二乘拟合仿射流** `flow ≈ M·p + t`（2 轮去离群，inlier ≈96%）→ 合成累积仿射 `L_k, c_k`（L += M + M·L；c += c + M·c + t；同样 3 帧平滑）
+4. 每粒按基础像素位置的 w 混合：`位移 = w·D_dense + (1-w)·(L_k·p + c_k)`；星尘/bokeh 64,140 粒强制 w=0（纯背景仿射）；位置/颜色/twinkle/曝光同前（0.36 / bloom 0.03 / 3.6 相机）
+5. 重渲：120 帧、约 9 分钟；成片 `out/whale_particle.mp4`（1920×1080 · 30fps · 4.0s · **7.7 MB**）
+
+### 效果对照
+- 对照图：`web/screenshots/calm_22_whale_source_vs_particle.png`（上排原视频 / 下排粒子版，t=0.1 / 2.0 / 3.9）
+- 试帧对比：`work/whale_particle_test/flow_test_grid2.png`（v1 全稠密） vs `flow_test4_grid.png`（v2 鲸鱼区+仿射背景）—— v2 背景更稳、鲸鱼周围的星云/星尘不再被大片拉丝（鲸鱼轮廓附近仍有少量光流拖影，属正常）
+- 动作校验（`whale_flow_check.py`）：粒子成片 t=2.4s 帧与原视频各时刻亮度相关性：t=1.0 0.686、**t=2.0 0.779（最高）**、t=2.4 0.767、t=3.0 0.749、t=3.9 0.738 → 跟上了原片动作
+- 亮区重心：粒子 t=2.4 (0.468, 0.491) vs 原视频 t=2.4 (0.468, 0.519)（x 完全对上，y 略偏上）；平均亮度 0.146（原片 0.174）不偏亮
+
+### 文件
+- `out/whale_particle.mp4`（新）· `out/whale_particle_frame.png`（2.4s 静帧）· `web/screenshots/calm_19_whale_particle_montage.png`（四时间点）· `calm_22_whale_source_vs_particle.png`（原视频 vs 粒子）· `calm_20_maker_whale_particle.png`（制作界面预览）
+- `prep/render_whale_flow.py`（更新）· `shots/manifest.json`（旧「尘云汇聚版」改名 `whale_particle_gather`）· `web/scripts/sync-data.mjs`（desc/tags 更新）· 封面已重生成
+- 小插曲：成片再次被系统「媒体播放器」占用，关掉播放器后才替换成功——重新打开即 v2 版
