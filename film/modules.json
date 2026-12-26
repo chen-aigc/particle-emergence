@@ -40,6 +40,30 @@
       "kind": "2D 粒子",
       "at": 2.0
     },
+    "whale_maid_hiphop_blue": {
+      "title": "鲸鱼娘 · 1 亿粒子街舞（蓝调）",
+      "file": "whale/whale_maid_100m_hiphop_blue.mp4",
+      "kind": "3D 粒子",
+      "at": 2.0
+    },
+    "whale_maid_3d_pixel7x": {
+      "title": "鲸鱼娘 · 3D 像素粒子街舞 7×",
+      "file": "whale/whale_maid_3d_hiphop_pixel7x_v2.mp4",
+      "kind": "3D 粒子",
+      "at": 2.0
+    },
+    "whale_maid_highprojtex_pixel7x": {
+      "title": "鲸鱼娘 · 投影贴图 7× 粒子街舞",
+      "file": "whale/whale_maid_3d_hiphop_highprojtex_pixel7x_fix.mp4",
+      "kind": "3D 粒子",
+      "at": 2.0
+    },
+    "whale_maid_jimeng_char7x": {
+      "title": "鲸鱼娘 · 即梦 7× 粒子街舞（合拢片头）",
+      "file": "whale/jimeng/whale_maid_jimeng_01_char7x_gather_v3.mp4",
+      "kind": "2D 粒子",
+      "at": 2.6
+    },
     "scenery": {
       "title": "风景 · 雪夜归人",
       "file": "scenery.mp4",
