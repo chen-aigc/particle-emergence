@@ -152,7 +152,7 @@ python -m venv .venv
 
 | 作业 | 做什么 |
 |---|---|
-| `python` | `compileall` 检查 `server/`、`prep/`、`web/scripts/` 语法；安装 fastapi + uvicorn 后运行 `tests/smoke_backend.py`（启动临时 uvicorn，校验 `/api/health`、`/api/meta`）与 `tests/test_backend.py`（只读接口、参数校验、配方清洗等 14 条标准库 unittest） |
+| `python` | `compileall` 检查 `server/`、`prep/`、`web/scripts/` 语法；安装 fastapi + uvicorn 后运行 `tests/smoke_backend.py`（启动临时 uvicorn，校验 `/api/health`、`/api/meta`）与 `tests/test_backend.py`（只读接口、参数校验、任务创建/取消、assistant 解析、/api/data 缓存等 22 条标准库 unittest） |
 | `web` | `cd web && npm ci && npm run build`（Vue 3 + Vite，Node 20），检查 `dist/index.html` |
 | `go` | `cd orchestrator && go build ./... && go vet ./... && go test ./...`（`main_test.go`：manifest 解析/默认 fps、分镜路径、tail/max/ensureDir/which） |
 | `cpp` | `g++ -O3 -std=c++17 -pthread -o particle_render_ci render/particle_render.cpp`；再运行 `tests/test_renderer.py`（合成 500 粒 PTC1 小点云渲一帧，校验 PPM 输出，并比较普通加载与 `--mmap 1` 输出一致） |
@@ -171,7 +171,7 @@ g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_
 
 **验证记录**
 
-- 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`tests\test_backend.py`（**14 passed**，只读接口/参数校验/配方清洗）、`tests\test_renderer.py`（**2 passed**，Windows 渲染器普通加载/`--mmap 1` 输出一致）、`npm ci && npm run build`、`go build` / `go vet`、`go test ./...`（**ok**，4 组测试）、本机 g++ 编译均通过。
+- 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`tests\test_backend.py`（**22 passed**，只读接口/参数校验/任务创建取消/assistant 解析/`/api/data` 缓存）、`tests\test_renderer.py`（**2 passed**，Windows 渲染器普通加载/`--mmap 1` 输出一致）、`npm ci && npm run build`、`go build` / `go vet`、`go test ./...`（**ok**，4 组测试）、本机 g++ 编译均通过。
 - 2027-01-02 GitHub Actions（run `53265273706`）：`python` / `web` / `go` / `cpp` **4/4 success**。
 - 仍未自动化：ffmpeg 拼片、AI 接口、前端交互 E2E；Linux 的 POSIX `mmap` 分支在 CI 的 cpp 作业里随渲染器样例测试实际运行（限制见 `web/README.md`、`server/README.md`）。
 
