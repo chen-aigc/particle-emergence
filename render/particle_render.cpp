@@ -20,6 +20,11 @@
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 struct Args {
@@ -179,6 +184,31 @@ static uint32_t load_ptc1_mmap(const std::string& path, const float*& P, const u
     if (!hMap) { std::fprintf(stderr, "mmap create fail\n"); std::exit(1); }
     void* base = MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
     if (!base) { std::fprintf(stderr, "mmap view fail\n"); std::exit(1); }
+    g_mapBase = base;
+    const uint8_t* b = (const uint8_t*)base;
+    if (std::memcmp(b, "PTC1", 4) != 0) { std::fprintf(stderr, "bad magic\n"); std::exit(1); }
+    uint32_t n = 0;
+    std::memcpy(&n, b + 8, 4);
+    P = (const float*)(b + 24);
+    C = (const uint8_t*)(b + 24 + (size_t)n * 12);
+    S = (const float*)(b + 24 + (size_t)n * 12 + (size_t)n * 3);
+    return n;
+}
+#else
+static void* g_mapBase = nullptr;
+// POSIX 版 mmap 加载：布局与 Windows 版一致（pos 偏移 24，col 偏移 24+12n，size 偏移 24+15n）
+static uint32_t load_ptc1_mmap(const std::string& path, const float*& P, const uint8_t*& C, const float*& S) {
+    int fd = ::open(path.c_str(), O_RDONLY);
+    if (fd < 0) { std::fprintf(stderr, "mmap open fail\n"); std::exit(1); }
+    struct stat st;
+    if (::fstat(fd, &st) != 0 || st.st_size < 24) {
+        ::close(fd);
+        std::fprintf(stderr, "mmap stat fail\n");
+        std::exit(1);
+    }
+    void* base = ::mmap(nullptr, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    ::close(fd);
+    if (base == MAP_FAILED) { std::fprintf(stderr, "mmap view fail\n"); std::exit(1); }
     g_mapBase = base;
     const uint8_t* b = (const uint8_t*)base;
     if (std::memcmp(b, "PTC1", 4) != 0) { std::fprintf(stderr, "bad magic\n"); std::exit(1); }
