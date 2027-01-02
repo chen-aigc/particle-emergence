@@ -13,7 +13,6 @@ web/node_modules/
 out/
 shots/
 work/
-dragon/
 backup_20261219_pre500m/
 server/jobs/*.json
 server/*.log
