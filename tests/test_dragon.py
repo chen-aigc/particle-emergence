@@ -18,10 +18,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dragon import actions, palettes  # noqa: E402
-from dragon import assets, kinematics  # noqa: E402
+try:
+    from dragon import actions, palettes  # noqa: E402
+    from dragon import assets, kinematics  # noqa: E402
+    HAVE_DRAGON = True
+except ImportError:  # dragon/ 在 .gitignore 中被忽略，CI 检出里没有这份代码
+    HAVE_DRAGON = False
+
+SKIP_REASON = "dragon/ 未纳入版本库（.gitignore 忽略），仅在本机有源码时可跑"
 
 
+@unittest.skipUnless(HAVE_DRAGON, SKIP_REASON)
 class TestActions(unittest.TestCase):
     def test_interp_modes_scalar_and_vector(self):
         keys = [[0, 0.0], [1, 10.0], [2, 5.0]]
@@ -141,6 +148,7 @@ class TestActions(unittest.TestCase):
             actions.ACTIONS.update(old)
 
 
+@unittest.skipUnless(HAVE_DRAGON, SKIP_REASON)
 class TestPalettes(unittest.TestCase):
     def test_get_palette(self):
         p = palettes.get_palette()
@@ -159,6 +167,7 @@ class TestPalettes(unittest.TestCase):
         self.assertNotEqual(float(palettes.PALETTES["gold"]["base"][0]), 99.0)
 
 
+@unittest.skipUnless(HAVE_DRAGON, SKIP_REASON)
 class TestKinematics(unittest.TestCase):
     def test_rotation_matrices(self):
         for fn in (kinematics._rx, kinematics._ry, kinematics._rz):
