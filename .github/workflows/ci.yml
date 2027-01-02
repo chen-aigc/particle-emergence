@@ -68,6 +68,8 @@ jobs:
         run: go build ./...
       - name: 静态检查
         run: go vet ./...
+      - name: Go 单元测试
+        run: go test ./...
 
   cpp:
     name: C++ 渲染器编译
@@ -80,3 +82,7 @@ jobs:
         run: g++ -O3 -std=c++17 -pthread -o particle_render_ci render/particle_render.cpp
       - name: 产物检查
         run: ls -l particle_render_ci
+      - name: 渲染器最小样例测试（普通加载 + mmap）
+        env:
+          PARTICLE_RENDER_BIN: ./particle_render_ci
+        run: python3 tests/test_renderer.py -v
