@@ -176,7 +176,7 @@ g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_
 **验证记录**
 
 - 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`tests\test_backend.py`（**22 passed**，只读接口/参数校验/任务创建取消/assistant 解析/`/api/data` 缓存）、`tests\test_prep.py`（**8 passed**，拼片器 `load_json`/`probe`/`tool`/`print_list`/`make_sheet`/`main`）、`tests\test_dragon.py`（**9 passed**，dragon 动作插值/注册表、配色、PTC1 读写、骨架蒙皮）、`tests\test_dragon_more.py`（**20 passed**，clouds 飞行帧+尾迹、sampling 采样与质感预设、post 调色/星空、render 逐帧流程与失败分支、rig_auto 绑定辅助与合成管状网格、cli 参数与分发）、`tests\test_ffmpeg_integration.py`（**4 passed**，ffmpeg 9.0.2 真实合成两段 1 秒小视频拼片，校验成片 320×180@30、时长约 1.6 秒与 `_timeline.json`）、`tests\test_renderer.py`（**2 passed**，Windows 渲染器普通加载/`--mmap 1` 输出一致）、`npm ci && npm run build`、`go build` / `go vet`、`go test ./...`（**ok**，4 组测试）、本机 g++ 编译均通过。
-- 2027-01-02 GitHub Actions（run `53265273706`）：`python` / `web` / `go` / `cpp` **4/4 success**。
+- 2027-01-02 GitHub Actions（run `53310492245`）：`python` / `web` / `go` / `cpp` **4/4 success**。
 - CI 范围说明：真实素材库整片渲染（需 `out/` 大体积素材）、AI 接口与前端交互 E2E 此前已实测通过（见下文日志与 `web/README.md`），不属于待办；CI 用合成小片段、mock 与只读接口覆盖可离线部分。`dragon/` 源码已随仓库入库，两条 dragon 测试在 CI 中实际运行；Linux 的 POSIX `mmap` 分支在 CI 的 cpp 作业里随渲染器样例测试实际运行（限制见 `web/README.md`、`server/README.md`）。
 
 ---

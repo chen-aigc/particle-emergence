@@ -1,8 +1,8 @@
 # film/ —— 模块化拼片系统
 
 ```
-film/modules.json   模块表：15 个模块（片头/片尾卡 + 旧五段 + 9 个 3D 镜头）
-film/recipes.json   配方：有序模块列表 + 转场 + 淡入淡出 + crf
+film/modules.json   模块表：22 个模块（片头/片尾卡 2 + 2D 7 + 3D 11 + AI 2）
+film/recipes.json   配方（3 个）：有序模块列表 + 转场 + 淡入淡出 + crf
 prep/assemble_film.py   拼片器（ffmpeg xfade 链）
 prep/gen_cards.py       片头 / 片尾卡生成（PIL → mp4）
 ```
@@ -26,6 +26,13 @@ prep/gen_cards.py       片头 / 片尾卡生成（PIL → mp4）
 | `poster3d` | 3D 粒子 | 2.5D 海报立牌（MiDaS） | 4.0s |
 | `butterfly3d` | 3D 粒子 | 3D 蝴蝶 · 扇翅+HUD | 4.0s |
 | `tree3d_turntable` | 3D 粒子 | 光树 360° 转台 | 5.0s |
+| `whale_particle` | 2D 粒子 | 鲸鱼 · 星海粒子版（AI 首帧） | 4.0s |
+| `whale_maid_highprojtex_pixel7x` | 3D 粒子 | 鲸鱼娘 · 投影贴图 7× 粒子街舞 | 4.5s |
+| `whale_maid_jimeng_char7x` | 2D 粒子 | 鲸鱼娘 · 即梦 7× 粒子街舞（合拢片头） | 5.54s |
+| `milkyway_mini` | 3D 粒子 | 缩小的银河系 · 100M 写实 | 4.0s |
+| `ngc1300_particles` | 3D 粒子 | NGC 1300 · 2 亿粒子复刻 · 6s | 6.0s |
+| `ai_ai1226165128ead` | AI 生成 | AI · 一条发光的蓝色鲸鱼在星海中缓缓游 | 4.04s |
+| `ai_ai122617590468b` | AI 生成 | AI · 独立版测试：一条发光的金色小鱼在 | 4.04s |
 
 ## 配方（recipes）
 

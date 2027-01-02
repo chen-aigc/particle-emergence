@@ -7,7 +7,7 @@
 
 ```powershell
 cd D:\deepseek文件区\粒子涌现
-$PY = D:\deepseek文件区\manju\.venv\Scripts\python.exe
+$PY = D:\deepseek文件区\粒子涌现\.venv\Scripts\python.exe
 
 & $PY -X utf8 -m dragon list                                  # 看有哪些动作 / 配色 / 模块
 & $PY -X utf8 -m dragon run --action approach                 # 公式动作：迎面游来 → out/dragon_approach.mp4

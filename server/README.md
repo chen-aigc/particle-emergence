@@ -40,12 +40,12 @@ D:\deepseek文件区\粒子涌现\.venv\Scripts\python.exe -X utf8 -m uvicorn se
 - 实测：`final_3d` 预设（21.8s，7 模块）→ 16.9s 出片 84.3 MB；短测 3 模块 9.4s → 7.8s / 5.2 MB
 - 前端 `BuilderSection.vue` 的「▶ 提交后端渲染」按钮：POST → 每秒轮询 → 显示状态/日志尾 → 完成后直接在页面里放 `<video>` 成片
 
-## AI 生成镜头（2026-12-26 加）
+## AI 生成镜头（2026-12-26 加；当前由本仓库 `server/ai.py` 直连）
 
 制作界面右栏顶部输入一句画面描述 → 点「AI 生成」：
-1. 豆包 Seedream 文生图（manju plugins/image/doubao.py，README 前述 key 不用另配，读 manju/.env 的 ARK_API_KEY）→ out/ai_<id>_first.png（landscape 1920x1080）
-2. 即梦 Seedance 图生视频 4s（manju plugins/video/jimeng.py）→ out/ai_<id>.mp4
-3. 自动写入 ilm/modules.json 成模块 i_<id>（kind=AI 生成），前端素材库/时间线立即可用（需拼片时 assemble_film 也认得）
+1. 豆包 Seedream 文生图（`server/ai.py` 直连火山方舟 `images/generations`；默认读本仓库根目录 `.env` 的 `ARK_API_KEY`）→ out/ai_<id>_first.png（landscape 1920x1080）
+2. 即梦 Seedance 图生视频（`server/ai.py` 直连 `contents/generations/tasks` 并轮询下载；时长/分辨率/模型读本仓库 `.env`）→ out/ai_<id>.mp4
+3. 自动写入 film/modules.json 成模块 ai_<id>（kind=AI 生成），前端素材库/时间线立即可用（需拼片时 assemble_film 也认得）
 
 - POST /api/ai/clip {prompt, motion?} → 返回 ai job；GET /api/ai/jobs/{id} 轮询；GET /api/ai/modules 之前生成过的
 - 单条成本约 ¥2.6（Seedream 0.20 + Seedance 4s×0.60）；同一时间只允许一条 AI 任务
@@ -87,7 +87,7 @@ efreshData() → 素材库、首页模块库、最近渲染都实时更新，不
 
 - 接口：`POST /api/assistant`，请求 `{ "message": "...", "history": [{"role":"user|assistant","content":"..."}], "recipe": 当前时间线配方 }`
 - 返回：`{ "reply": "中文回复", "recipe": 新配方或 null, "ai_clip": {"prompt","motion"} 或 null, "note": "...", "model": "...", "elapsed": 1.2, "usage": {...} }`
-- 模型走 manju/.env 里已有的 DeepSeek 配置：`LLM_API_KEY` / `LLM_BASE_URL`（api.deepseek.com/v1）/ `LLM_MODEL`（deepseek-chat，实际返回 deepseek-flash），单次约 1–2 秒；JSON 模式（`response_format: json_object`），不支持时自动退回普通模式并抠 JSON；空回复自动用普通文本模式重试一次
+- 模型走本仓库根目录 `.env`（`server/settings.py` 读取，优先级：环境变量 > `.env` > 默认值）：`LLM_API_KEY` / `LLM_BASE_URL`（api.deepseek.com/v1）/ `LLM_MODEL`（deepseek-chat，实际返回 deepseek-flash），`server/ai.py` 用标准库 urllib 直连 OpenAI 兼容接口，单次约 1–2 秒；JSON 模式（`response_format: json_object`），不支持时自动退回普通模式并抠 JSON；空回复自动用普通文本模式重试一次
 - 系统提示词里带了：素材库全量列表（id / 标题 / 类型 / 时长 / 标签 / 简介 + 各类数量）、配方 schema、全部转场名、当前时间线；后端用 `_assistant_clean_recipe` 兜底：校验未知模块、转场不在白名单时回落 fade、裁剪/速度/转场/淡入淡出/CRF 全部夹到合法范围，并按公式算准实际总时长追加到回复末尾
 - AI 给 `recipe` → 前端自动应用到时间线（等价于手改配方 JSON，可再手动改/撤销）；给 `ai_clip` → 前端只显示「生成这条 AI 镜头（约 ¥2.6）」按钮，点击后才走 `/api/jobs {type:"ai"}`
 - 行为约定（提示词）：用户只是问/确认素材时不动时间线；明确说「加上/插到…/换掉/改一下」才给 recipe；素材库已有合适镜头时优先用现有镜头
@@ -101,14 +101,14 @@ efreshData() → 素材库、首页模块库、最近渲染都实时更新，不
 - **对话 AI（制作助手）**：Base URL / 模型 / API Key —— 任何 OpenAI 兼容的 `/chat/completions` 都行（DeepSeek、通义千问、Kimi、智谱、本地 Ollama…）；界面提供 5 个快速填地址/模型按钮
 - **AI 镜头生成（火山方舟）**：ARK API Key / Base URL / 图片模型 / 视频模型（Seedream 文生图 + Seedance 图生视频）
 - 保存位置：只存**访客自己的浏览器** localStorage `pe-ai-v1`；改动自动保存；「清空自带 Key」一键改用后端默认
-- 不带 Key = 用后端 `manju/.env` 默认（与之前完全一样）；带了自己的 Key 时请求里带上：
+- 不带 Key = 用后端本仓库 `.env` 默认（由 `server/settings.py` 读取）；带了自己的 Key 时请求里带上：
 
 接口变化（都向后兼容，旧调用不传新字段即可）：
 
 | 接口 | 新增可选字段 | 说明 |
 |---|---|---|
 | `POST /api/assistant` | `llm: {api_key, base_url, model}` | 用访客自己的对话 AI；后端 `_llm_chat` 直接调它（不再要求 manju），Base URL 必须是 http/https |
-| `POST /api/jobs {type:"ai"}`（及 `/api/ai/clip`） | `ark: {api_key, base_url, image_model, video_model}` | 用访客自己的火山方舟 Key/模型；`_ai_run` 在本线程内临时覆盖 manju 配置、结束后恢复（AI 任务同一时间只跑一条） |
+| `POST /api/jobs {type:"ai"}`（及 `/api/ai/clip`） | `ark: {api_key, base_url, image_model, video_model}` | 用访客自己的火山方舟 Key/模型；`_ai_run` 直接调用 `server/ai.py` 的 `generate_image`/`generate_video`（访客 `ark` 优先，否则本仓库 `.env`；AI 任务同一时间只跑一条） |
 
 安全处理：
 
@@ -121,7 +121,7 @@ efreshData() → 素材库、首页模块库、最近渲染都实时更新，不
 
 - 自带真实 Key 调 `/api/assistant` → 200 正常回复；自带无效 Key → 502（`对话 AI 接口报错 401`，证明用的是访客 Key 而不是默认 Key）；非法 Base URL → 400
 - 不带 `llm` → 默认 Key 仍正常回答（18 个镜头）
-- 自带无效 ARK Key 提交 AI 镜头 → 任务 failed 于豆包 HTTP 401，响应/任务列表都没有 `ark` 字段，日志写着「使用访客自带的 ARK Key」；任务结束后 manju 配置已恢复（`config restored: True`）
+- 自带无效 ARK Key 提交 AI 镜头 → 任务 failed 于豆包 HTTP 401，响应/任务列表都没有 `ark` 字段，日志写着「使用访客自带的 ARK Key」；任务结束后 manju 配置已恢复（`config restored: True`）——这是独立化前的历史验证记录（当时临时覆盖 manju 配置），当前实现已改为 `server/ai.py` 直连，不再有 manju 配置覆盖
 - 前端（无头 Edge 真实操作）：填 Key → 请求带 `llm`（长度/地址/模型正确）→ 401 显示在对话里；清空 → 请求不带 `llm` → 正常回答；填 ARK Key → 「AI 生成镜头」文案切到「自带 ARK Key / 使用自定义 Key 计费」
 
 限制：AI 镜头仍走火山方舟模型族（Seedream/Seedance，`server/ai.py` 直连）；换别家视频模型（Kling、Runway…）要另接。公网部署时建议 HTTPS，并给 `base_url` 做白名单/禁内网地址，避免被当成 SSRF 跳板。

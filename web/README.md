@@ -23,8 +23,8 @@ npm run preview        # http://127.0.0.1:4173  ← 现在正在跑这个
 | 区域 | 组件 | 功能 |
 |---|---|---|
 | 顶部导航 | `App.vue` | 毛玻璃滚动导航、锚点（模块 / 成片 / 拼片器 / 幕后） |
-| Hero | `HeroSection.vue` | 5 亿星海视频作背景 + 大标题 + 4 个统计（15 模块 / 3 成片 / 500M 粒子 / 1080p30） |
-| 01 模块库 | `ModuleGallery.vue` | 15 个模块卡片：海报封面、**悬停自动播放**、类型筛选（全部 / 3D / 2D / 片头片尾卡）、搜索；点击开 **模态**（播放器、粒子数、时长、文件、标签、上一部/下一部、下载原片、**加入拼片器**）；← → / Esc 键盘操作 |
+| Hero | `HeroSection.vue` | 5 亿星海视频作背景 + 大标题 + 4 个统计（22 模块 / 3 成片 / 500M 粒子 / 1080p30） |
+| 01 模块库 | `ModuleGallery.vue` | 22 个模块卡片：海报封面、**悬停自动播放**、类型筛选（全部 / 3D / 2D / 片头片尾卡）、搜索；点击开 **模态**（播放器、粒子数、时长、文件、标签、上一部/下一部、下载原片、**加入拼片器**）；← → / Esc 键盘操作 |
 | 02 成片 | `RecipeSection.vue` | 3 条配方的标签页 + 视频播放器 + **可点击时间线**（色块按模块时长比例、播放头、模块 chips、转场名序列）；「在拼片器里改这条配方」；下载成片 / contact sheet / timeline.json |
 | 03 拼片器 | `BuilderSection.vue` | 左侧可选模块（按类型分组）→ 点击加入；右侧「当前拼片」：↑↓ 调序、✕ 删除、**每处边界独立转场**（11 种 xfade）、转场时长 / 淡入 / 淡出 / CRF；总时长实时计算；预览时间条；**导出配方 JSON**、**复制渲染命令**、复制 JSON；载入 3 个预设；localStorage 自动保存 |
 | 04 幕后 | `PipelineSection.vue` | 6 阶段流水线（Python 造粒 → C++ 渲染 → Go 调度 → 后期 → 配方拼片 → Vue）+ 数字统计 |
@@ -65,7 +65,7 @@ web/
 ├─ scripts/
 │   ├─ sync-data.mjs       # film/*.json + out/*_timeline.json → src/data.json；--posters 抽封面
 │   └─ shot.mjs            # 开发用：无头 Edge CDP 截图（可 preJS 滚动/点击）
-├─ public/posters/         # 18 张封面（15 模块 + 3 成片）960px jpg
+├─ public/posters/         # 25 张封面（22 模块 + 3 成片）960px jpg
 ├─ src/
 │   ├─ main.js
 │   ├─ style.css           # 全站样式（HUD cyan/amber、响应式、reduced-motion）
