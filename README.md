@@ -167,6 +167,12 @@ cd orchestrator; go build -o $env:TEMP\particles_ci.exe .; go vet ./...; cd ..  
 g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_render.cpp
 ```
 
+**验证记录**
+
+- 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`npm ci && npm run build`、`go build` / `go vet`、本机 g++ 编译均通过。
+- 2027-01-02 GitHub Actions（run `53265273706`）：`python` / `web` / `go` / `cpp` **4/4 success**。
+- 仍未自动化：真实 C++ 渲染输出、ffmpeg 拼片、AI 接口、前端交互 E2E；Linux 的 POSIX `mmap` 分支只做了编译验证，未实际跑渲染（限制见 `web/README.md`、`server/README.md`）。
+
 ---
 
 ---
@@ -238,6 +244,8 @@ python -c "from PIL import Image; Image.open(r'out\tree_M0.ppm').save(r'out\tree
 
 **关键参数**：`--exposure 0.009`（5000 万下必须压很低，否则一片白）、`--bloom 0.05`（再大背景会发灰）、
 `--dist 3.6 --fov 24`（树的构图）、`--yaw/--pitch`（转相机，看 3D）、`--threads`（默认全部核）。
+
+> **历史阶段说明（2027-01-02 补注）**：下面「已知问题」「下一步（M1）」是 2026-12-19 M0 阶段写下的待办，**不是当前状态**；其中「还不会动」「无 Go 调度」、星海/文字/人物/风景、16.5s 成片等均已在后续 M1 完成（见下文「M1 动画完成…」「Go 调度器…」及后续日志）。
 
 ## 已知问题（下一步改）
 
