@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python 语法检查 + 后端冒烟
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 语法检查（server / prep / web/scripts）
+        run: python -m compileall -q server prep web/scripts
+      - name: 安装后端最小依赖
+        run: python -m pip install "fastapi>=0.110" "uvicorn>=0.29"
+      - name: 后端冒烟（/api/health、/api/meta）
+        run: python tests/smoke_backend.py
+
+  web:
+    name: 前端构建（Vue 3 + Vite）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+      - name: 构建
+        run: npm run build
+      - name: 构建产物检查
+        run: test -f dist/index.html
+
+  go:
+    name: Go 编排构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: orchestrator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: orchestrator/go.mod
+          cache: false
+      - name: 构建
+        run: go build ./...
+      - name: 静态检查
+        run: go vet ./...
+
+  cpp:
+    name: C++ 渲染器编译
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译器版本
+        run: g++ --version
+      - name: 编译渲染器（仅语法/链接检查，不跑渲染）
+        run: g++ -O3 -std=c++17 -pthread -o particle_render_ci render/particle_render.cpp
+      - name: 产物检查
+        run: ls -l particle_render_ci

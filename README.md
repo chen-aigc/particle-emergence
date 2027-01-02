@@ -3,6 +3,8 @@
 > 本地跑的粒子化短片项目：视频/程序化图形 → 千万到 5 亿粒子 → 涌现 / 3D 控制 → 输出成片。
 > 方案见 `粒子涌现_方案_v0.4.md`；本文件记录**进度 + 怎么跑**。
 
+[![CI](https://github.com/chen-aigc/particle-emergence/actions/workflows/ci.yml/badge.svg)](https://github.com/chen-aigc/particle-emergence/actions/workflows/ci.yml)
+
 ![首页](docs/screenshots/hero.jpg)
 
 ## 这是什么
@@ -143,6 +145,27 @@ python -m venv .venv
 
 > 离线粒子渲染的可执行文件（`render/particle_render.exe`、`orchestrator/particles.exe`）与 `prep/*.py` 本来就在本项目内；
 > 只有少数「重新生成点云」的脚本需要额外可选依赖（torch / torchvision / `D:\tmp\MiDaS` 权重）。
+
+## 持续集成（CI）
+
+`.github/workflows/ci.yml` 在 push / PR 到 `main` 时运行 4 个作业，**全部不需要 GPU、ffmpeg、`out/` 素材或 API Key**：
+
+| 作业 | 做什么 |
+|---|---|
+| `python` | `compileall` 检查 `server/`、`prep/`、`web/scripts/` 语法；安装 fastapi + uvicorn 后运行 `tests/smoke_backend.py`（启动临时 uvicorn，校验 `/api/health`、`/api/meta`） |
+| `web` | `cd web && npm ci && npm run build`（Vue 3 + Vite，Node 20），检查 `dist/index.html` |
+| `go` | `cd orchestrator && go build ./... && go vet ./...` |
+| `cpp` | `g++ -O3 -std=c++17 -pthread -o particle_render_ci render/particle_render.cpp`（只做编译/链接检查，不跑渲染） |
+
+本地等价检查（Windows PowerShell）：
+
+```powershell
+.venv\Scripts\python.exe -m compileall -q server prep web/scripts
+.venv\Scripts\python.exe tests\smoke_backend.py
+cd web; npm ci; npm run build; cd ..
+cd orchestrator; go build -o $env:TEMP\particles_ci.exe .; go vet ./...; cd ..  # -o 防止覆盖已跟踪的 particles.exe
+g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_render.cpp
+```
 
 ---
 
