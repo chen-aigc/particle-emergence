@@ -238,14 +238,14 @@ Blender 4.2.9 导入 3d龙.glb → 整理+41 骨骼 armature+权重 → `work/bl
 - 左栏：**素材库**（搜索框、全部/3D/2D/片头片尾/AI 分类及计数、每行 标题+类型+时长+已用次数；点标题=预览，点＋=加入）→ **AI 生成镜头**（提示词 / 运动 / 进度 / 成本说明）
 - 中栏：**预览播放器**+标题信息 → **时间线**色块 → **镜头列表**（点选任一行展开该行裁剪面板：起点 / 终点 / 速度 / 还原；↑↓ 调序、✕ 移除；相邻镜头间逐段选转场）→ **配方 JSON**（常显、可直接编辑；没手动改时随时间线自动同步；手动改过会标记「未应用」且不被覆盖；实时校验语法/模块/params 数量；「应用到时间线」或 Ctrl+Enter；重置 / 复制 / 下载 .json；下方有各字段说明）
 - 右栏：**参数**（作品标题、转场、淡入、淡出、CRF、新镜头默认转场+应用到全部、总时长）→ **渲染**（当前/选中任务：状态、阶段、进度、完整日志、取消、打开成片、在预览区播放）→ **任务历史**（拼片 + AI 任务，点击查看，运行中自动轮询）
-- 顶部：后端在线指示、清空、提交渲染；预设栏：空白 / 内置配方 / **我的预设**（存为预设、× 删除，存 localStorage `pe-presets-v1`）
+- 顶部：后端在线指示、清空、提交渲染；预设栏：空白 / 内置配方 / **自定义预设**（存为预设、× 删除，存 localStorage `pe-presets-v1`）
 - 状态存取：`store.js` 新增 `applyRecipe / hydrateStore / snapshotStore / saveStore / loadStored`，`pe-builder-v1` 现在也保存 `title`、`defaultTransition`；只有 store 为空时才从本地恢复，避免盖掉刚载入的预设
 - 已测（无头 Edge 真实点击）：加镜头→裁剪/变速→改标题→转场→JSON 往返→存预设→搜索→提交渲染（2.1s 成片）→素材库标题只预览不加；reload 后恢复 1.2s/标题；截图 `screenshots/calm_11_maker_plain_blank.png`、`calm_12_maker_plain_e2e.png`、`calm_13_maker_plain_preset.png`
 
 
 ### AI 助手（DeepSeek）接入制作界面（2026-12-26 晚）
 
-- `MakerPage.vue` 预设栏下方新增「AI 助手」面板：对话记录（我 / AI）、输入框（Enter 或 Ctrl+Enter 发送、Shift+Enter 换行）、4 个快捷指令（配 12 秒片子 / 加快节奏 / 片尾收短+淡出更慢 / 素材库有哪些镜头）
+- `MakerPage.vue` 预设栏下方新增「AI 助手」面板：对话记录（用户 / AI）、输入框（Enter 或 Ctrl+Enter 发送、Shift+Enter 换行）、4 个快捷指令（配 12 秒片子 / 加快节奏 / 片尾收短+淡出更慢 / 素材库有哪些镜头）
 - 发送 → `POST /api/assistant {message, history, recipe:当前配方}`；返回 `recipe` 时**自动应用**到时间线（走与手改 JSON 相同的 `normalizeAndApply`，时间线/参数/JSON 编辑器同步更新），消息下显示「已应用 · 再应用一次」+ 实际镜头数与总时长；返回 `ai_clip` 时只显示「生成这条 AI 镜头（约 ¥2.6）」按钮，点击才生成
 - 应用后调用 `normalizeAndApply`：`applyRecipe` 成功 → `presetUsed='custom'`、选中首镜头、JSON 编辑器重置为当前时间线
 - 实测（无头 Edge 真实点击，见 `screenshots/calm_16_maker_assistant.png`）：快捷指令 → 4 镜头 10.7s 自动应用；提问不改时间线；先问「有没有鲸鱼」不改 → 再说「插到星海和文字之间，转场用 fade」→ 5 镜头 14.2s（中间两处 fade）；「保持镜头不变，整体加快」→ 12.4s（三段 1.25×）
@@ -256,7 +256,7 @@ Blender 4.2.9 导入 3d龙.glb → 整理+41 骨骼 armature+权重 → `work/bl
 
 - `MakerPage.vue` AI 助手标题栏右侧加「AI 设置」按钮：展开面板分两栏 —— 对话 AI（Base URL / 模型 / API Key，5 个快速预设：DeepSeek、通义千问、Kimi、智谱 GLM、本地 Ollama）与 AI 镜头生成（ARK API Key / Base URL / 图片模型 / 视频模型）
 - 状态 `aiCfg`（ref）+ localStorage `pe-ai-v1`，`watch(aiCfg, saveAiCfg, {deep:true})` 自动保存；`clearAiCfg()` 清空并回到后端默认
-- `ownChat` / `ownArk`（computed）控制文案：AI 助手标题「自带 AI · 模型 · 直接改时间线」、徽标「用自己的对话 Key」；AI 生成镜头标题「自带 ARK Key」、费用一行改「用你自己的 Key 计费」、生成按钮文案「用你的 Key」
+- `ownChat` / `ownArk`（computed）控制文案：AI 助手标题「自带 AI · 模型 · 直接改时间线」、徽标「使用自定义对话 Key」；AI 生成镜头标题「自带 ARK Key」、费用一行改「使用自定义 Key 计费」、生成按钮文案「使用自定义 Key」
 - `askAssistant` 请求体加 `llm: llmPayload()`；`aiCreate` 加 `ark: arkPayload()`（为空时是 null → 后端用默认）
 - 实测脚本要点（无头 Edge）：填假 Key → 发消息 → 请求带 llm → 对话里显示 401「调用失败：对话 AI 接口报错 401…」；清空 → 请求 llm=false → 正常回答「素材库共 18 个镜头」；填 ARK Key → 左栏 AI 生成镜头标题 / 费用 / 设置面板状态文案都切换。截图 `screenshots/calm_17_maker_ai_settings.png`
 - 提醒：Key 存在浏览器 localStorage 属明文，只适合本机/可信环境；公网部署要 HTTPS + 必要时限制 base_url

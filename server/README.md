@@ -28,7 +28,7 @@ D:\deepseek文件区\粒子涌现\.venv\Scripts\python.exe -X utf8 -m uvicorn se
 `POST /api/render` 的 body 就是前端 `recipeObj`：
 
 ```json
-{"name":"my_cut","title":"我的拼片","modules":["card_title","tree3d_turntable","card_end"],
+{"name":"my_cut","title":"拼片示例","modules":["card_title","tree3d_turntable","card_end"],
  "transitions":["fade","fade"],"transition":0.4,"fade_in":0.5,"fade_out":0.6,"crf":17}
 ```
 
@@ -115,14 +115,14 @@ efreshData() → 素材库、首页模块库、最近渲染都实时更新，不
 - `_public_job` 过滤 `ark` / `llm`，`GET /api/jobs`、`POST` 返回、任务历史里都不会回传 Key
 - Key 只在内存里用于当次请求/任务，不写 `server/jobs/*.json`、不写日志（AI 任务日志只写「使用访客自带的 ARK Key（地址）」）
 - 自带 Key 的 AI 镜头任务 `cost_note` 改为「使用访客自带的 ARK Key 计费（参考约 ¥2.6 / 条）」
-- 若后端默认没配 Key：对话/镜头都会提示「在制作界面 AI 设置里填你自己的」，不再直接失败
+- 若后端默认没配 Key：对话/镜头都会提示在制作界面「AI 设置」中填写自定义 Key，不再直接失败
 
 实测：
 
 - 自带真实 Key 调 `/api/assistant` → 200 正常回复；自带无效 Key → 502（`对话 AI 接口报错 401`，证明用的是访客 Key 而不是默认 Key）；非法 Base URL → 400
 - 不带 `llm` → 默认 Key 仍正常回答（18 个镜头）
 - 自带无效 ARK Key 提交 AI 镜头 → 任务 failed 于豆包 HTTP 401，响应/任务列表都没有 `ark` 字段，日志写着「使用访客自带的 ARK Key」；任务结束后 manju 配置已恢复（`config restored: True`）
-- 前端（无头 Edge 真实操作）：填 Key → 请求带 `llm`（长度/地址/模型正确）→ 401 显示在对话里；清空 → 请求不带 `llm` → 正常回答；填 ARK Key → 「AI 生成镜头」文案切到「自带 ARK Key / 用你自己的 Key 计费」
+- 前端（无头 Edge 真实操作）：填 Key → 请求带 `llm`（长度/地址/模型正确）→ 401 显示在对话里；清空 → 请求不带 `llm` → 正常回答；填 ARK Key → 「AI 生成镜头」文案切到「自带 ARK Key / 使用自定义 Key 计费」
 
 限制：AI 镜头仍走火山方舟模型族（Seedream/Seedance，`server/ai.py` 直连）；换别家视频模型（Kling、Runway…）要另接。公网部署时建议 HTTPS，并给 `base_url` 做白名单/禁内网地址，避免被当成 SSRF 跳板。
 
@@ -161,4 +161,4 @@ AI 助手不是只会回答：它返回结构化动作，由前端直接执行�
 实测：
 
 - API：`"把片尾裁短一点（到 1.8 秒），转场换成 fade"` → render=false；`"把片尾裁短一点，然后直接出片"` → render=true + recipe；`"把当前时间线直接提交渲染"` → render=true、recipe=null；`"素材库一共有多少个镜头？"` → render=false
-- 前端（无头 Edge 真实操作）：`"帮我配一条 6 秒左右的短片：片头 + 文字 + 片尾，转场用 fade，然后直接出片"` → 自动应用 3 镜头 7.4s → 自动提交渲染 → **6.1s 出片**（6.45 MB）→ 预览区「后端成片 · 1226180955-61f5」，消息显示「… · 已提交渲染」；随后提问「素材库共多少个镜头」→ 正常回答 19 个，任务数仍是 1（没有触发出片）
+- 前端（无头 Edge 真实操作）：`"配一条 6 秒左右的短片：片头 + 文字 + 片尾，转场用 fade，然后直接出片"` → 自动应用 3 镜头 7.4s → 自动提交渲染 → **6.1s 出片**（6.45 MB）→ 预览区「后端成片 · 1226180955-61f5」，消息显示「… · 已提交渲染」；随后提问「素材库共多少个镜头」→ 正常回答 19 个，任务数仍是 1（没有触发出片）

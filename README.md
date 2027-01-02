@@ -44,7 +44,7 @@
 - **有**：全部源码（后端 `server/`、前端 `web/src/` 与构建产物 `web/dist/`、粒子生成与渲染脚本 `prep/`、C++ 渲染器 `render/` + 已编译 exe、Go 编排 `orchestrator/`）、素材注册表 `film/`、文档与截图（`docs/`）、方案文档、开发日志（本 README 下半部分）。
 - **没有**（本地产物，体积大或含密钥，被 `.gitignore` 忽略）：`.env`（密钥）、`.venv/`、`web/node_modules/`、`out/`（成片与素材视频、封面）、`shots/`（点云 `.bin`，最大 8.85 GB）、`work/`（实验中间件）、`server/jobs/*.json`。
 - 因此刚 clone 下来时素材库是空的（`film/modules.json` 指向的 mp4 在 `out/` 里）；界面与拼片器能启动，补上 `out/`（或重跑 `prep/gen_*.py` + `orchestrator/particles.exe render --shot <name>` 重新生成）后 `cd web; npm run sync` 即可看到完整 22 个素材。
-- README 里 `D:\deepseek文件区\粒子涌现\...` 是本机路径，按你的目录替换即可。
+- README 里 `D:\deepseek文件区\粒子涌现\...` 是本机路径，按实际目录替换。
 
 ---
 
@@ -291,7 +291,7 @@ python -c "from PIL import Image; Image.open(r'out\tree_M0.ppm').save(r'out\tree
 2. 装饰球仍是模糊光斑，缺球体高光 / 边缘反射 → 球面网格 + 法线着色（或换 sprite）
 3. 光丝像绒毛不像针叶/灯丝 → 考虑用「亮点 + 短线」而非连续丝
 4. 没有运动（闪烁 / 摇曳 / 相机旋转 / 涌现）——最影响「真」的可能还是动起来
-5. 参考图的光晕/散景（bokeh）我们只有简单 bloom
+5. 参考图的光晕/散景（bokeh）当前仅使用简单 bloom
 
 ### v4：加「发光粒子 + 下面的分层」（2026-12-19）
 
@@ -1230,7 +1230,7 @@ Credit: **NASA/JPL-Caltech/ESA/CXC/STScI**（个人作品保留署名，勿商�
   | 修后 200M@3200 | 48 | 27.53 | .940 | .587 |
   | 修后 500M@4480 | 119 | 27.40 | .938 | .607 |
   | 修后 1B@6400 | 239 | 26.89 | .930 | .600 |
-- PSF 上界（原图自己高斯模糊 vs 原图）：σ1.0→33.8dB、σ1.6→31.4、σ2.0→30.5、σ3.0→29.2 → 我们 27–28dB 的差距是 **jitter ±1.3px + size（→3.8）+ 4 芒星芒 + 亮度方差** 造成的软化/噪点，不是分辨率和数量。
+- PSF 上界（原图自己高斯模糊 vs 原图）：σ1.0→33.8dB、σ1.6→31.4、σ2.0→30.5、σ3.0→29.2 → 本实现 27–28dB 的差距是 **jitter ±1.3px + size（→3.8）+ 4 芒星芒 + 亮度方差** 造成的软化/噪点，不是分辨率和数量。
 
 ### 密度对照实验（`gen_gc_region_test.py` / `gen_gc_region_hq.py`）
 1000×750 区域，1:1 映射到 2896×1448 像素网格（`--target-y 0`，dist 2.2）：
@@ -1356,7 +1356,7 @@ out/dragon_flight.mp4  dragon_flight_preview.gif  dragon_flight_f1/f2/f3.png  dr
 
 用户发来参考帧（青绿龙正面迎镜头、身体 S 形在身后翻腾）：「像这样动」
 
-**思路**：不再横着飞过画面，而是「回头看你 + 游过来」
+**思路**：不再横着飞过画面，而是「回头看向镜头 + 游过来」
 - 沿用 auto_rig 的 25 关节脊柱骨链 FK + 5.12M 粒子 LBS 蒙皮（同 v5）
 - **新增：头/颈 yaw**（绕 Y 累积角）`Hc(s) = hyaw(t)·g(s)`，`g=0.5(1+cos(π·s/HEAD_END))`（s<0.30 头颈段，余弦衰减到 0）；`hyaw = −(64° + 9°·sin(2π(0.85t+0.25)))`
   → 头从侧面（−x）转到 3/4 正脸朝镜头（+z），并左右轻摆；身体（s≥0.3）保持侧视 S 形
@@ -1468,7 +1468,7 @@ python -m dragon rig
 - 复测（120 采样）：`ai_swim` head speed min .0004 → **.0084**（均值 .0100，几乎匀速）；accel mean .0006→.0002；`ai_hero` accel max .0061→.0029；`ai_cinematic` accel mean .0063→.0027；`ai_nezha` .0060→.0030
 - `ai_swim` 同时提速/加推进感：root_x −.60→+.55、z −.75→+.10、wave_amp .28–.33、cycles 2.0–2.2，相机 3.95→3.15 推近
 - **全部 5 套动作重渲**（spline 版）：`out/dragon_ai_swim.mp4`（180f）、`dragon_ai_transform.mp4`（180f）、`dragon_ai_coil.mp4`（120f）、`dragon_ai_dive.mp4`（105f）、`dragon_ai_struggle.mp4`（150f，仍 linear → 刻意顿挫）
-- 说明：动作“不对”除了插值，还可能是幅度/速度/构图取舍——可调项都在 JSON 里（amp / cycles / root 轨迹 / camera_tracks），说编号我继续压
+- 说明：动作“不对”除了插值，还可能是幅度/速度/构图取舍——可调项都在 JSON 里（amp / cycles / root 轨迹 / camera_tracks），可按编号继续调整
 
 ### Blender 打开 / 整理 / 绑骨 3d龙.glb（2026-12-21 14:00）
 
