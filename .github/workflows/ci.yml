@@ -35,6 +35,10 @@ jobs:
         run: python tests/test_prep.py -v
       - name: dragon 模块离线测试（tests/test_dragon.py）
         run: python tests/test_dragon.py -v
+      - name: 安装 ffmpeg（真实拼片集成测试）
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: 拼片器真实 ffmpeg 最小集成（tests/test_ffmpeg_integration.py）
+        run: python tests/test_ffmpeg_integration.py -v
 
   web:
     name: 前端构建（Vue 3 + Vite）
