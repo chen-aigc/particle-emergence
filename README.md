@@ -152,7 +152,7 @@ python -m venv .venv
 
 | 作业 | 做什么 |
 |---|---|
-| `python` | `compileall` 检查 `server/`、`prep/`、`web/scripts/` 语法；安装 fastapi + uvicorn 后运行 `tests/smoke_backend.py`（启动临时 uvicorn，校验 `/api/health`、`/api/meta`） |
+| `python` | `compileall` 检查 `server/`、`prep/`、`web/scripts/` 语法；安装 fastapi + uvicorn 后运行 `tests/smoke_backend.py`（启动临时 uvicorn，校验 `/api/health`、`/api/meta`）与 `tests/test_backend.py`（只读接口、参数校验、配方清洗等 14 条标准库 unittest） |
 | `web` | `cd web && npm ci && npm run build`（Vue 3 + Vite，Node 20），检查 `dist/index.html` |
 | `go` | `cd orchestrator && go build ./... && go vet ./...` |
 | `cpp` | `g++ -O3 -std=c++17 -pthread -o particle_render_ci render/particle_render.cpp`（只做编译/链接检查，不跑渲染） |
@@ -162,6 +162,7 @@ python -m venv .venv
 ```powershell
 .venv\Scripts\python.exe -m compileall -q server prep web/scripts
 .venv\Scripts\python.exe tests\smoke_backend.py
+.venv\Scripts\python.exe tests\test_backend.py
 cd web; npm ci; npm run build; cd ..
 cd orchestrator; go build -o $env:TEMP\particles_ci.exe .; go vet ./...; cd ..  # -o 防止覆盖已跟踪的 particles.exe
 g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_render.cpp
@@ -169,7 +170,7 @@ g++ -O3 -std=c++17 -pthread -o $env:TEMP\particle_render_ci.exe render\particle_
 
 **验证记录**
 
-- 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`npm ci && npm run build`、`go build` / `go vet`、本机 g++ 编译均通过。
+- 2027-01-02 本机：`compileall`、`tests\smoke_backend.py`（22 模块 / 3 配方 / 1920×1080@30）、`tests\test_backend.py`（**14 passed**，只读接口/参数校验/配方清洗）、`npm ci && npm run build`、`go build` / `go vet`、本机 g++ 编译均通过。
 - 2027-01-02 GitHub Actions（run `53265273706`）：`python` / `web` / `go` / `cpp` **4/4 success**。
 - 仍未自动化：真实 C++ 渲染输出、ffmpeg 拼片、AI 接口、前端交互 E2E；Linux 的 POSIX `mmap` 分支只做了编译验证，未实际跑渲染（限制见 `web/README.md`、`server/README.md`）。
 
